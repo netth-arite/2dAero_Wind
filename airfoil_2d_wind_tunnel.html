@@ -1,0 +1,1916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AIRFOIL NOTEBOOK // 2D Wind Tunnel &amp; Drafting Lab</title>
+
+  <!-- Comic & Typewriter Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:ital,wght@0,400;0,700;1,400&family=Courier+Prime:wght@400;700&family=Patrick+Hand&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    :root {
+      --bg-page: #F4ECD8;
+      --bg-card: #FAF5E8;
+      --bg-sand: #E8DCC2;
+      --bg-canvas: #F7F1E1;
+      --ink: #1F1B16;
+      --ink-muted: #5A5043;
+      --terracotta: #C84B31;
+      --navy: #234E70;
+      --olive: #3B6E4C;
+      --ochre: #D4962A;
+      --shadow-color: #1F1B16;
+    }
+
+    html.night-ink {
+      --bg-page: #1E1A16;
+      --bg-card: #29241E;
+      --bg-sand: #352E26;
+      --bg-canvas: #231F1A;
+      --ink: #F2E8D5;
+      --ink-muted: #B9AC96;
+      --terracotta: #E06A50;
+      --navy: #6BA3CC;
+      --olive: #6EA881;
+      --ochre: #E6B14C;
+      --shadow-color: #0D0B09;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-page);
+      color: var(--ink);
+      font-family: 'Comic Neue', 'Comic Sans MS', cursive, sans-serif;
+      background-image: radial-gradient(rgba(31, 27, 22, 0.06) 1px, transparent 0);
+      background-size: 18px 18px;
+    }
+
+    html.night-ink body {
+      background-image: radial-gradient(rgba(242, 232, 213, 0.05) 1px, transparent 0);
+    }
+
+    .font-heading {
+      font-family: 'Patrick Hand', 'Comic Neue', 'Comic Sans MS', cursive, sans-serif;
+      letter-spacing: 0.02em;
+    }
+
+    .font-typewriter {
+      font-family: 'Courier Prime', 'Courier New', monospace;
+    }
+
+    /* Crisp Comic Paper Cards & Hard Offset Shadows */
+    .sketch-card {
+      background-color: var(--bg-card);
+      border: 2px solid var(--ink);
+      box-shadow: 3px 3px 0px var(--shadow-color);
+      border-radius: 6px;
+    }
+
+    .sketch-sand {
+      background-color: var(--bg-sand);
+      border: 2px solid var(--ink);
+      border-radius: 5px;
+    }
+
+    .sketch-btn {
+      background-color: var(--bg-card);
+      color: var(--ink);
+      border: 2px solid var(--ink);
+      box-shadow: 2px 2px 0px var(--shadow-color);
+      border-radius: 5px;
+      font-weight: 700;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.1s ease;
+      cursor: pointer;
+    }
+    .sketch-btn:hover {
+      background-color: var(--bg-sand);
+    }
+    .sketch-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 0px 0px 0px var(--shadow-color);
+    }
+
+    .sketch-btn-navy {
+      background-color: var(--navy);
+      color: #FAF5E8;
+      border: 2px solid var(--ink);
+      box-shadow: 2px 2px 0px var(--shadow-color);
+      border-radius: 5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+    .sketch-btn-navy:active {
+      transform: translate(2px, 2px);
+      box-shadow: 0px 0px 0px var(--shadow-color);
+    }
+
+    .sketch-btn-red {
+      background-color: var(--terracotta);
+      color: #FAF5E8;
+      border: 2px solid var(--ink);
+      box-shadow: 2px 2px 0px var(--shadow-color);
+      border-radius: 5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .sketch-btn-red:active {
+      transform: translate(2px, 2px);
+      box-shadow: 0px 0px 0px var(--shadow-color);
+    }
+
+    .sketch-divider {
+      border: 0;
+      border-top: 2px dashed var(--ink-muted);
+      opacity: 0.45;
+    }
+
+    .ruled-title {
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 4px;
+    }
+
+    /* Tactile Comic-Bordered Range Sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      background: var(--bg-sand);
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--terracotta);
+      border: 2px solid var(--ink);
+      box-shadow: 1.5px 1.5px 0px var(--shadow-color);
+      cursor: pointer;
+    }
+    input[type="range"]:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* Index-Card Chart Tabs */
+    .index-tab {
+      background-color: var(--bg-sand);
+      color: var(--ink-muted);
+      border-right: 2px solid var(--ink);
+      border-bottom: 2px solid var(--ink);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .index-tab:last-child { border-right: none; }
+    .index-tab.active-tab {
+      background-color: var(--bg-card);
+      color: var(--ink);
+      border-bottom: 2px solid var(--bg-card);
+    }
+
+    /* Hand-Stamped Badge */
+    .ink-stamp {
+      border: 3px solid var(--terracotta);
+      color: var(--terracotta);
+      background-color: rgba(250, 245, 232, 0.92);
+      transform: rotate(-4deg);
+      box-shadow: 2px 2px 0px var(--terracotta);
+      font-family: 'Patrick Hand', cursive;
+      letter-spacing: 0.08em;
+    }
+    html.night-ink .ink-stamp {
+      background-color: rgba(30, 26, 22, 0.92);
+    }
+
+    /* Skip Link */
+    .skip-link {
+      position: absolute;
+      top: -50px;
+      left: 12px;
+      z-index: 100;
+      padding: 6px 12px;
+      background: var(--navy);
+      color: #FAF5E8;
+      border: 2px solid var(--ink);
+      font-weight: 700;
+    }
+    .skip-link:focus { top: 10px; }
+
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: var(--bg-page); }
+    ::-webkit-scrollbar-thumb { background: var(--ink-muted); border-radius: 4px; }
+  </style>
+</head>
+
+<body>
+  <a href="#main-workspace" class="skip-link">Skip to Airfoil Notebook</a>
+
+  <!-- ==================== STICKY TOP BAR ==================== -->
+  <header class="sticky top-0 z-40 border-b-2 border-[var(--ink)] bg-[var(--bg-card)]">
+    <div class="max-w-[1920px] mx-auto px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+      <!-- Sketchbook Title & Active Airfoil Badge -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded border-2 border-[var(--ink)] bg-[var(--bg-sand)] flex items-center justify-center shrink-0" style="box-shadow: 2px 2px 0px var(--shadow-color);">
+          <!-- Hand-drawn Airfoil SVG Icon -->
+          <svg class="w-6 h-6" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 17 C7 8, 17 8, 25 15 C17 17, 9 19, 3 17 Z" />
+            <path d="M3 17 L25 15" stroke-dasharray="2 2" stroke-width="1.3" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-heading text-lg sm:text-xl font-bold leading-none tracking-wide">
+            AIRFOIL NOTEBOOK <span class="text-[var(--terracotta)]">//</span> 2D Wind Tunnel
+          </h1>
+          <div class="flex items-center gap-2 mt-0.5">
+            <span id="header-airfoil-badge" class="font-typewriter text-[11px] font-bold px-1.5 py-0.2 bg-[var(--bg-sand)] border border-[var(--ink)] rounded">NACA 2412</span>
+            <span id="solver-time-badge" class="font-typewriter text-[11px] text-[var(--ink-muted)]">0.0 ms</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex flex-wrap items-center gap-1.5 text-xs">
+        <button id="btn-pin-ghost-top" class="sketch-btn px-2.5 py-1 flex items-center gap-1">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l5 5-4 4-1 5-3-3-5 3 3-5-3-3 5-1 3-5z"/></svg>
+          <span id="ghost-top-label">Pin Ghost</span>
+        </button>
+
+        <button id="btn-challenges" class="sketch-btn px-2.5 py-1 flex items-center gap-1">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 17V3h12l-3 4 3 4H4"/></svg>
+          <span>Challenges</span>
+        </button>
+
+        <button id="btn-convergence" class="sketch-btn px-2.5 py-1">Mesh Study</button>
+        <button id="btn-methodology" class="sketch-btn px-2.5 py-1">Equations</button>
+
+        <!-- Export Dropdown -->
+        <div class="relative">
+          <button id="btn-export-toggle" class="sketch-btn-navy px-2.5 py-1 flex items-center gap-1">
+            <span>Export</span>
+            <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 8l5 5 5-5"/></svg>
+          </button>
+          <div id="export-dropdown" class="hidden absolute right-0 mt-1.5 w-52 sketch-card py-1 z-50">
+            <button id="btn-export-dat" class="w-full text-left px-3 py-1.5 text-xs font-bold hover:bg-[var(--bg-sand)] flex justify-between">
+              <span>Selig Coords (.dat)</span>
+              <span class="font-typewriter text-[10px] text-[var(--ink-muted)]">CAD</span>
+            </button>
+            <button id="btn-export-csv" class="w-full text-left px-3 py-1.5 text-xs font-bold hover:bg-[var(--bg-sand)] flex justify-between">
+              <span>Polar Table (.csv)</span>
+              <span class="font-typewriter text-[10px] text-[var(--ink-muted)]">DATA</span>
+            </button>
+            <hr class="sketch-divider my-1" />
+            <button id="btn-share-url" class="w-full text-left px-3 py-1.5 text-xs font-bold text-[var(--navy)] hover:bg-[var(--bg-sand)] flex justify-between">
+              <span>Copy Share URL</span>
+              <span class="font-typewriter text-[10px]">LINK</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Night Ink Toggle -->
+        <button id="btn-theme" class="sketch-btn px-2.5 py-1 flex items-center gap-1" title="Toggle Night Ink Sketchbook Theme">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
+          </svg>
+          <span id="theme-label">Night Ink</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN 3-COLUMN WORKSPACE ==================== -->
+  <main id="main-workspace" class="max-w-[1920px] mx-auto p-3 grid grid-cols-1 lg:grid-cols-12 gap-3.5 lg:h-[calc(100vh-3.9rem)]">
+
+    <!-- ==================== LEFT DOCK: ENGINEER'S CLIPBOARD (3 COLS) ==================== -->
+    <aside class="lg:col-span-3 flex flex-col gap-3 lg:overflow-y-auto pr-1">
+
+      <!-- Aircraft Presets & Field Note Card -->
+      <section class="sketch-card p-3">
+        <div class="flex items-center justify-between ruled-title mb-2.5">
+          <h2 class="font-heading text-base font-bold uppercase">1. Aircraft Presets</h2>
+          <span id="preset-source-badge" class="font-typewriter text-[10px] font-bold px-1.5 py-0.5 bg-[var(--bg-sand)] border border-[var(--ink)] rounded">NACA 4-Digit</span>
+        </div>
+
+        <select id="select-preset" class="w-full px-2.5 py-1.5 text-xs font-bold rounded bg-[var(--bg-sand)] border-2 border-[var(--ink)] text-[var(--ink)] focus:outline-none">
+          <!-- Populated by JS -->
+        </select>
+
+        <!-- Aircraft Field Note Index Card -->
+        <div class="mt-2.5 p-2.5 rounded bg-[var(--bg-sand)] border-2 border-dashed border-[var(--ink)]">
+          <div class="font-heading text-xs font-bold uppercase text-[var(--terracotta)] mb-0.5">Aircraft Field Note:</div>
+          <p id="preset-notes" class="text-xs leading-snug text-[var(--ink)]"></p>
+        </div>
+
+        <button id="btn-unlock-custom" class="hidden mt-2 w-full sketch-btn-red py-1 text-xs">
+          Switch Back to Custom NACA 4-Digit
+        </button>
+      </section>
+
+      <!-- NACA 4-Digit Geometry Controls -->
+      <section class="sketch-card p-3">
+        <div class="flex items-center justify-between ruled-title mb-2.5">
+          <h2 class="font-heading text-base font-bold uppercase">2. NACA 4-Digit Shape</h2>
+          <div class="flex items-center gap-1">
+            <span class="font-typewriter text-xs font-bold">NACA</span>
+            <input id="input-naca" type="text" maxlength="4" value="2412" class="w-16 font-typewriter text-sm font-bold text-center py-0.5 rounded bg-[var(--bg-sand)] border-2 border-[var(--ink)] text-[var(--terracotta)] focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="space-y-2.5 text-xs">
+          <div>
+            <div class="flex justify-between font-bold mb-1">
+              <span>Max Camber (M)</span>
+              <span id="val-m" class="font-typewriter text-[var(--terracotta)]">2%</span>
+            </div>
+            <input id="slider-m" type="range" min="0" max="9" step="1" value="2" />
+          </div>
+
+          <div>
+            <div class="flex justify-between font-bold mb-1">
+              <span>Camber Position (P)</span>
+              <span id="val-p" class="font-typewriter text-[var(--terracotta)]">40%</span>
+            </div>
+            <input id="slider-p" type="range" min="0" max="9" step="1" value="4" />
+          </div>
+
+          <div>
+            <div class="flex justify-between font-bold mb-1">
+              <span>Max Thickness (XX)</span>
+              <span id="val-t" class="font-typewriter text-[var(--terracotta)]">12%</span>
+            </div>
+            <input id="slider-t" type="range" min="6" max="30" step="1" value="12" />
+          </div>
+
+          <hr class="sketch-divider my-2" />
+
+          <div>
+            <div class="flex justify-between font-bold mb-1">
+              <span>TE Flap Deflection (0.75c)</span>
+              <span id="val-flap" class="font-typewriter text-[var(--ochre)]">0.0°</span>
+            </div>
+            <input id="slider-flap" type="range" min="-15" max="30" step="1" value="0" />
+          </div>
+        </div>
+      </section>
+
+      <!-- Flight Conditions & Mesh -->
+      <section class="sketch-card p-3">
+        <div class="ruled-title mb-2.5">
+          <h2 class="font-heading text-base font-bold uppercase">3. Flight &amp; Tunnel Settings</h2>
+        </div>
+
+        <div class="space-y-2.5 text-xs">
+          <div>
+            <div class="flex justify-between font-bold mb-1">
+              <span>Angle of Attack (&alpha;)</span>
+              <span id="val-aoa" class="font-typewriter text-[var(--navy)]">4.0°</span>
+            </div>
+            <input id="slider-aoa" type="range" min="-8" max="20" step="0.5" value="4" />
+          </div>
+
+          <div>
+            <div class="flex justify-between font-bold mb-1">
+              <span>Reynolds Number (Re)</span>
+              <span id="val-re" class="font-typewriter text-[var(--navy)]">3.00e6</span>
+            </div>
+            <input id="slider-re" type="range" min="4.699" max="7.0" step="0.01" value="6.477" />
+            <div class="grid grid-cols-4 gap-1 mt-1.5">
+              <button data-re="100000" class="re-preset-btn sketch-btn py-0.5 text-[10px] font-typewriter">UAV</button>
+              <button data-re="300000" class="re-preset-btn sketch-btn py-0.5 text-[10px] font-typewriter">RC</button>
+              <button data-re="3000000" class="re-preset-btn sketch-btn py-0.5 text-[10px] font-typewriter">Cessna</button>
+              <button data-re="10000000" class="re-preset-btn sketch-btn py-0.5 text-[10px] font-typewriter">Jet</button>
+            </div>
+          </div>
+
+          <hr class="sketch-divider my-2" />
+
+          <div>
+            <div class="flex justify-between font-bold mb-1">
+              <span>Panel Resolution (N)</span>
+              <span id="val-panels" class="font-typewriter text-[var(--olive)]">80 panels</span>
+            </div>
+            <input id="slider-panels" type="range" min="24" max="140" step="4" value="80" />
+          </div>
+        </div>
+      </section>
+    </aside>
+
+    <!-- ==================== CENTER VIEWPORT: ACTIVE WIND TUNNEL (5 COLS) ==================== -->
+    <section class="lg:col-span-5 sketch-card flex flex-col overflow-hidden min-h-[460px] lg:min-h-0">
+      <!-- Tunnel Header Strip -->
+      <div class="px-3 py-2 border-b-2 border-[var(--ink)] bg-[var(--bg-sand)] flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="font-heading text-sm font-bold uppercase">Wind-Tunnel Graph Sheet</span>
+          <span id="tunnel-airfoil-name" class="font-typewriter text-xs font-bold text-[var(--terracotta)]">NACA 2412</span>
+        </div>
+        <div class="flex items-center gap-1.5 text-xs">
+          <button id="btn-play-pause" class="sketch-btn px-2 py-0.5 font-typewriter text-[11px]">Pause</button>
+          <button id="btn-speed-mult" class="sketch-btn px-2 py-0.5 font-typewriter text-[11px]">1.0x</button>
+          <button id="btn-reset-particles" class="sketch-btn px-2 py-0.5 font-typewriter text-[11px]">Reset</button>
+        </div>
+      </div>
+
+      <!-- Active 60 FPS Graph-Paper Canvas -->
+      <div class="relative flex-1 w-full bg-[var(--bg-canvas)] overflow-hidden">
+        <canvas id="wind-tunnel-canvas" class="block w-full h-full"></canvas>
+
+        <!-- Hand-Stamped STALL DETECTED Badge -->
+        <div id="stall-stamp" class="hidden absolute top-4 right-4 px-3 py-1 rounded font-bold text-lg uppercase pointer-events-none ink-stamp">
+          STALL DETECTED!
+        </div>
+
+        <!-- Ink Legend Box (Bottom-Left) -->
+        <div class="absolute bottom-2.5 left-2.5 pointer-events-none hidden sm:flex items-center gap-2 px-2.5 py-1 rounded bg-[var(--bg-card)] border-2 border-[var(--ink)] text-[10px] font-typewriter font-bold">
+          <span class="text-[var(--navy)]">Slow / High P</span>
+          <div class="w-16 h-2.5 border border-[var(--ink)]" style="background: linear-gradient(90deg, #234E70, #D4962A, #C84B31);"></div>
+          <span class="text-[var(--terracotta)]">Fast / Suction</span>
+        </div>
+      </div>
+
+      <!-- Interactive Display Toggles Footer -->
+      <div class="px-3 py-2 border-t-2 border-[var(--ink)] bg-[var(--bg-sand)] flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-xs font-bold">
+        <label class="inline-flex items-center gap-1 cursor-pointer select-none">
+          <input id="chk-streamlines" type="checkbox" checked class="accent-[var(--navy)]" />
+          <span>Streamlines</span>
+        </label>
+        <label class="inline-flex items-center gap-1 cursor-pointer select-none">
+          <input id="chk-smoke" type="checkbox" checked class="accent-[var(--terracotta)]" />
+          <span>Smoke Particles</span>
+        </label>
+        <label class="inline-flex items-center gap-1 cursor-pointer select-none">
+          <input id="chk-cp" type="checkbox" checked class="accent-[var(--terracotta)]" />
+          <span>C<sub>p</sub> Arrows</span>
+        </label>
+        <label class="inline-flex items-center gap-1 cursor-pointer select-none">
+          <input id="chk-guides" type="checkbox" checked class="accent-[var(--ochre)]" />
+          <span>Chord &amp; Camber</span>
+        </label>
+        <label class="inline-flex items-center gap-1 cursor-pointer select-none">
+          <input id="chk-markers" type="checkbox" checked class="accent-[var(--olive)]" />
+          <span>BL Markers</span>
+        </label>
+        <label class="inline-flex items-center gap-1 cursor-pointer select-none">
+          <input id="chk-ghost-vis" type="checkbox" checked class="accent-[var(--ochre)]" />
+          <span>Ghost</span>
+        </label>
+      </div>
+    </section>
+
+    <!-- ==================== RIGHT PANEL: TELEMETRY LEDGER & POLARS (4 COLS) ==================== -->
+    <aside class="lg:col-span-4 flex flex-col gap-3 lg:overflow-y-auto pl-0.5">
+
+      <!-- Ledger Readout Grid -->
+      <section class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+        <div class="sketch-card p-2">
+          <div class="font-heading text-xs font-bold uppercase text-[var(--ink-muted)]">Lift (C<sub>L</sub>)</div>
+          <div id="kpi-cl" class="font-typewriter text-lg font-bold text-[var(--terracotta)]">0.000</div>
+          <div id="delta-cl" class="font-typewriter text-[10px] h-3.5 text-[var(--ink-muted)]"></div>
+        </div>
+        <div class="sketch-card p-2">
+          <div class="font-heading text-xs font-bold uppercase text-[var(--ink-muted)]">Drag (C<sub>D</sub>)</div>
+          <div id="kpi-cd" class="font-typewriter text-lg font-bold text-[var(--navy)]">0.0000</div>
+          <div id="delta-cd" class="font-typewriter text-[10px] h-3.5 text-[var(--ink-muted)]"></div>
+        </div>
+        <div class="sketch-card p-2">
+          <div class="font-heading text-xs font-bold uppercase text-[var(--ink-muted)]">Efficiency (L/D)</div>
+          <div id="kpi-ld" class="font-typewriter text-lg font-bold text-[var(--olive)]">0.0</div>
+          <div id="delta-ld" class="font-typewriter text-[10px] h-3.5 text-[var(--ink-muted)]"></div>
+        </div>
+        <div class="sketch-card p-2">
+          <div class="font-heading text-xs font-bold uppercase text-[var(--ink-muted)]">Moment C<sub>m,c/4</sub></div>
+          <div id="kpi-cm" class="font-typewriter text-sm font-bold mt-0.5">0.000</div>
+        </div>
+        <div class="sketch-card p-2">
+          <div class="font-heading text-xs font-bold uppercase text-[var(--ink-muted)]">Flow Regime</div>
+          <div id="kpi-regime" class="font-heading text-xs font-bold text-[var(--olive)] mt-0.5 leading-tight">Attached Cruise</div>
+        </div>
+        <div class="sketch-card p-2">
+          <div class="font-heading text-xs font-bold uppercase text-[var(--ink-muted)]">Trans x/c (U/L)</div>
+          <div id="kpi-tr" class="font-typewriter text-xs font-bold mt-1">0.00 / 0.00</div>
+        </div>
+      </section>
+
+      <!-- Benchmark Overlay Toggle -->
+      <section class="sketch-card px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+        <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-bold">
+          <input id="chk-benchmark" type="checkbox" class="accent-[var(--navy)]" />
+          <span>Overlay Wind-Tunnel / XFOIL Benchmark</span>
+        </label>
+        <span id="mae-badge" class="hidden font-typewriter text-[10px] font-bold px-2 py-0.5 rounded bg-[var(--olive)] text-[#FAF5E8] border border-[var(--ink)]">
+          MAE: --
+        </span>
+      </section>
+
+      <!-- Tabbed Inked Graph-Paper Charts -->
+      <section class="flex-1 sketch-card flex flex-col overflow-hidden min-h-[330px]">
+        <div class="grid grid-cols-4 text-xs font-heading">
+          <button data-chart="cp" class="index-tab active-tab py-2">-C<sub>p</sub> vs x/c</button>
+          <button data-chart="cl" class="index-tab py-2">C<sub>L</sub> vs &alpha;</button>
+          <button data-chart="polar" class="index-tab py-2">C<sub>L</sub> vs C<sub>D</sub></button>
+          <button data-chart="ld" class="index-tab py-2">L/D vs &alpha;</button>
+        </div>
+        <div class="relative flex-1 p-2 bg-[var(--bg-card)] min-h-[250px]">
+          <canvas id="polar-canvas" class="block w-full h-full"></canvas>
+          <div id="chart-tooltip" class="hidden pointer-events-none absolute z-20 px-2 py-1 rounded bg-[var(--bg-card)] text-[var(--ink)] font-typewriter text-[11px] font-bold border-2 border-[var(--ink)]" style="box-shadow: 2px 2px 0px var(--shadow-color);"></div>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <!-- ==================== MODALS (SKETCHBOOK SHEETS) ==================== -->
+
+  <!-- 1. Design Challenges Modal -->
+  <div id="modal-challenges" class="hidden fixed inset-0 z-50 bg-black/55 flex items-center justify-center p-4">
+    <div class="w-full max-w-2xl sketch-card overflow-hidden">
+      <div class="px-4 py-3 border-b-2 border-[var(--ink)] bg-[var(--bg-sand)] flex items-center justify-between">
+        <div>
+          <h3 class="font-heading text-lg font-bold uppercase">Aerospace Design Challenges</h3>
+          <p class="text-xs text-[var(--ink-muted)]">Test your active airfoil against real engineering targets</p>
+        </div>
+        <button class="modal-close sketch-btn px-2.5 py-0.5 text-sm">✕</button>
+      </div>
+      <div id="challenges-list" class="p-4 space-y-3 max-h-[70vh] overflow-y-auto"></div>
+      <div class="px-4 py-2.5 border-t-2 border-[var(--ink)] bg-[var(--bg-sand)] flex justify-end">
+        <button id="btn-check-challenges" class="sketch-btn-navy px-4 py-1.5 text-xs">Check My Airfoil</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Mesh Convergence Study Modal -->
+  <div id="modal-convergence" class="hidden fixed inset-0 z-50 bg-black/55 flex items-center justify-center p-4">
+    <div class="w-full max-w-2xl sketch-card overflow-hidden">
+      <div class="px-4 py-3 border-b-2 border-[var(--ink)] bg-[var(--bg-sand)] flex items-center justify-between">
+        <div>
+          <h3 class="font-heading text-lg font-bold uppercase">Numerical Mesh Convergence Study</h3>
+          <p class="text-xs text-[var(--ink-muted)]">Solves N = 20 to 120 panels live to verify discretization stability</p>
+        </div>
+        <button class="modal-close sketch-btn px-2.5 py-0.5 text-sm">✕</button>
+      </div>
+      <div class="p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <span id="conv-target-label" class="font-typewriter text-xs font-bold text-[var(--terracotta)]">Target: NACA 2412</span>
+          <button id="btn-run-convergence" class="sketch-btn-navy px-3 py-1 text-xs">Run Sweep</button>
+        </div>
+        <div class="h-52 w-full rounded bg-[var(--bg-canvas)] border-2 border-[var(--ink)] p-2">
+          <canvas id="convergence-canvas" class="block w-full h-full"></canvas>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left font-typewriter text-xs">
+            <thead>
+              <tr class="border-b-2 border-[var(--ink)]">
+                <th class="py-1">Panels (N)</th>
+                <th class="py-1">C<sub>L</sub></th>
+                <th class="py-1">C<sub>D</sub></th>
+                <th class="py-1">|&Delta;C<sub>L</sub>| vs N=120</th>
+                <th class="py-1">Time</th>
+              </tr>
+            </thead>
+            <tbody id="conv-table-body" class="divide-y divide-[var(--ink-muted)]/30"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Methodology & Validation Modal -->
+  <div id="modal-methodology" class="hidden fixed inset-0 z-50 bg-black/55 flex items-center justify-center p-4">
+    <div class="w-full max-w-3xl sketch-card overflow-hidden">
+      <div class="px-4 py-3 border-b-2 border-[var(--ink)] bg-[var(--bg-sand)] flex items-center justify-between">
+        <div>
+          <h3 class="font-heading text-lg font-bold uppercase">Methodology, Governing Equations &amp; Limitations</h3>
+          <p class="text-xs text-[var(--ink-muted)]">Client-side computational aerodynamics specification</p>
+        </div>
+        <button class="modal-close sketch-btn px-2.5 py-0.5 text-sm">✕</button>
+      </div>
+      <div class="p-4 space-y-3.5 max-h-[72vh] overflow-y-auto text-xs leading-relaxed">
+        <div>
+          <h4 class="font-heading text-base font-bold text-[var(--navy)]">1. NACA 4-Digit Cosine-Spaced Geometry</h4>
+          <p>Nodes are clustered near the leading and trailing edges via <span class="font-typewriter font-bold">x = 0.5(1 - cos(&beta;))</span>. Half-thickness uses the closed trailing-edge coefficient <span class="font-typewriter font-bold">-0.1036x⁴</span> to prevent trailing-edge panel singularities:</p>
+          <div class="mt-1 p-2 rounded bg-[var(--bg-sand)] border-2 border-[var(--ink)] font-typewriter text-[11px] overflow-x-auto">
+            y_t(x) = 5t (0.2969√x - 0.1260x - 0.3516x² + 0.2843x³ - 0.1036x⁴)
+          </div>
+        </div>
+        <div>
+          <h4 class="font-heading text-base font-bold text-[var(--navy)]">2. 2D Hess–Smith Source + Vortex Panel Method</h4>
+          <p>Each of the <span class="font-typewriter font-bold">N</span> surface panels carries a constant source strength <span class="font-typewriter font-bold">q_j</span> and a shared clockwise vortex density <span class="font-typewriter font-bold">&gamma;</span>. An <span class="font-typewriter font-bold">(N+1)×(N+1)</span> linear system is solved via Gaussian elimination with partial pivoting, enforcing zero normal velocity at every panel midpoint and the Kutta condition (<span class="font-typewriter font-bold">V_t,1 + V_t,N = 0</span>) at the trailing edge. Surface pressure is recovered via <span class="font-typewriter font-bold">C_p = 1 - (V_t / V_∞)²</span>.</p>
+        </div>
+        <div>
+          <h4 class="font-heading text-base font-bold text-[var(--navy)]">3. Viscous Boundary Layer &amp; Squire–Young Drag</h4>
+          <p>Marching from the leading-edge stagnation point along both surfaces: <strong>Thwaites' method</strong> integrates laminar momentum thickness, <strong>Michel's criterion</strong> detects laminar-to-turbulent transition, <strong>Head's entrainment + Ludwieg–Tillmann</strong> marches the turbulent layer and flags separation (<span class="font-typewriter font-bold">H &gt; 2.4</span>), and the <strong>Squire–Young</strong> wake formula computes total 2D profile drag <span class="font-typewriter font-bold">C_D</span>.</p>
+        </div>
+        <div class="p-3 rounded bg-[var(--bg-sand)] border-2 border-[var(--terracotta)]">
+          <h4 class="font-heading text-base font-bold text-[var(--terracotta)]">4. Honest Model Limitations</h4>
+          <ul class="list-disc pl-4 space-y-1 mt-1">
+            <li><strong>2D Infinite Wing:</strong> Does not model 3D wingtip vortices or finite-span induced drag (<span class="font-typewriter">C_Di = C_L² / (&pi; e AR)</span>).</li>
+            <li><strong>Incompressible Flow:</strong> Assumes constant density; accuracy degrades above <span class="font-typewriter">Mach 0.30</span> where compressibility and shock waves appear.</li>
+            <li><strong>Post-Stall Separation:</strong> Potential panel methods assume attached flow. Past separation (<span class="font-typewriter">H &gt; 2.4</span>), lift roll-off and turbulent wake eddies are modeled semi-empirically rather than with unsteady Navier–Stokes CFD.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded sketch-card font-typewriter text-xs font-bold opacity-0 pointer-events-none transition-opacity duration-200"></div>
+
+  <!-- ==================== CORE PHYSICS ENGINE & INTERACTIVE UI ==================== -->
+  <script>
+    (() => {
+      'use strict';
+
+      // =========================================================================
+      // 1. AIRCRAFT PRESETS & BENCHMARK DATA
+      // =========================================================================
+      const F16_UPPER = [
+        [1.0000,0.0000],[0.9500,0.0042],[0.9000,0.0079],[0.8000,0.0145],[0.7000,0.0201],
+        [0.6000,0.0246],[0.5000,0.0278],[0.4000,0.0294],[0.3000,0.0285],[0.2000,0.0247],
+        [0.1500,0.0216],[0.1000,0.0176],[0.0500,0.0121],[0.0250,0.0083],[0.0125,0.0056],
+        [0.0050,0.0034],[0.0000,0.0000]
+      ];
+      const F16_LOWER = [
+        [0.0000,0.0000],[0.0050,-0.0029],[0.0125,-0.0044],[0.0250,-0.0061],[0.0500,-0.0082],
+        [0.1000,-0.0108],[0.1500,-0.0124],[0.2000,-0.0134],[0.3000,-0.0142],[0.4000,-0.0138],
+        [0.5000,-0.0119],[0.6000,-0.0092],[0.7000,-0.0063],[0.8000,-0.0036],[0.9000,-0.0014],
+        [0.9500,-0.0006],[1.0000,0.0000]
+      ];
+
+      const SC2_UPPER = [
+        [1.0000,0.0000],[0.9500,0.0125],[0.9000,0.0238],[0.8000,0.0432],[0.7000,0.0578],
+        [0.6000,0.0672],[0.5000,0.0714],[0.4000,0.0718],[0.3000,0.0698],[0.2000,0.0642],
+        [0.1500,0.0588],[0.1000,0.0505],[0.0500,0.0378],[0.0250,0.0274],[0.0125,0.0196],
+        [0.0050,0.0124],[0.0000,0.0000]
+      ];
+      const SC2_LOWER = [
+        [0.0000,0.0000],[0.0050,-0.0120],[0.0125,-0.0192],[0.0250,-0.0270],[0.0500,-0.0375],
+        [0.1000,-0.0502],[0.1500,-0.0585],[0.2000,-0.0638],[0.3000,-0.0688],[0.4000,-0.0685],
+        [0.5000,-0.0620],[0.6000,-0.0475],[0.7000,-0.0265],[0.8000,-0.0065],[0.9000,0.0038],
+        [0.9500,0.0035],[1.0000,0.0000]
+      ];
+
+      const AIRCRAFT_PRESETS = [
+        {
+          id: 'cessna-172', name: 'Cessna 172 Skyhawk', label: 'NACA 2412',
+          sourceType: 'naca4', naca: '2412', re: 3000000, aoa: 4.0,
+          notes: 'Classic general aviation trainer. Moderate 2% camber at 40% chord delivers forgiving stall behavior and balanced cruise efficiency.'
+        },
+        {
+          id: 'a10', name: 'A-10 Thunderbolt II', label: 'NACA 6716',
+          sourceType: 'naca4', naca: '6716', re: 6000000, aoa: 2.0,
+          notes: 'Thick 16%, heavily cambered 4-digit root airfoil built for massive low-speed lift, short-field operations, and long loiter time.'
+        },
+        {
+          id: 'dc3', name: 'Douglas DC-3', label: 'NACA 2215',
+          sourceType: 'naca4', naca: '2215', re: 5000000, aoa: 3.5,
+          notes: 'Early commercial transport wing combining a deep 15% structural spar with forward-loaded 2% camber for reliable climb.'
+        },
+        {
+          id: 'b17', name: 'B-17 Flying Fortress', label: 'NACA 0018',
+          sourceType: 'naca4', naca: '0018', re: 5500000, aoa: 4.5,
+          notes: 'Thick symmetric 18% root section offering generous internal spar and fuel volume with zero pitching moment at 0°.'
+        },
+        {
+          id: 'nasa-0012', name: 'NASA Benchmark', label: 'NACA 0012',
+          sourceType: 'naca4', naca: '0012', re: 3000000, aoa: 4.0,
+          notes: 'Standard symmetric wind-tunnel and CFD validation airfoil. Generates zero lift at 0° AoA and identical inverted performance.'
+        },
+        {
+          id: 'f16', name: 'F-16 Fighting Falcon', label: 'NACA 64A204 (.dat)',
+          sourceType: 'dat', naca: null, upper: F16_UPPER, lower: F16_LOWER, re: 8000000, aoa: 3.0,
+          notes: 'Ultra-thin 4% 6-series supersonic fighter wing minimizing transonic wave drag. Relies on leading-edge strakes at high AoA.'
+        },
+        {
+          id: 'a340', name: 'Airbus A340 (Supercritical Proxy)', label: 'NASA SC(2)-0714 (.dat)',
+          sourceType: 'dat', naca: null, upper: SC2_UPPER, lower: SC2_LOWER, re: 10000000, aoa: 1.5,
+          notes: 'Airbus keeps exact A340 coordinates proprietary. This public NASA SC(2)-0714 supercritical section illustrates the flattened upper surface and aft-loaded cusp used to delay transonic drag divergence.'
+        }
+      ];
+
+      const BENCHMARKS = {
+        '2412': [
+          { aoa: -4, cl: -0.18, cd: 0.0062 }, { aoa: -2, cl: 0.03, cd: 0.0056 },
+          { aoa:  0, cl:  0.25, cd: 0.0054 }, { aoa:  2, cl: 0.47, cd: 0.0058 },
+          { aoa:  4, cl:  0.68, cd: 0.0066 }, { aoa:  6, cl: 0.89, cd: 0.0079 },
+          { aoa:  8, cl:  1.09, cd: 0.0098 }, { aoa: 10, cl: 1.28, cd: 0.0124 },
+          { aoa: 12, cl:  1.45, cd: 0.0165 }, { aoa: 14, cl: 1.56, cd: 0.0245 }
+        ],
+        '0012': [
+          { aoa: -4, cl: -0.44, cd: 0.0064 }, { aoa: -2, cl: -0.22, cd: 0.0056 },
+          { aoa:  0, cl:  0.00, cd: 0.0053 }, { aoa:  2, cl:  0.22, cd: 0.0056 },
+          { aoa:  4, cl:  0.44, cd: 0.0064 }, { aoa:  6, cl:  0.66, cd: 0.0078 },
+          { aoa:  8, cl:  0.88, cd: 0.0099 }, { aoa: 10, cl:  1.09, cd: 0.0128 },
+          { aoa: 12, cl:  1.28, cd: 0.0172 }, { aoa: 14, cl:  1.42, cd: 0.0260 }
+        ]
+      };
+
+      // =========================================================================
+      // 2. APPLICATION STATE
+      // =========================================================================
+      const state = {
+        presetId: 'cessna-172',
+        sourceType: 'naca4',
+        m: 2, p: 4, t: 12,
+        flapDeg: 0,
+        aoa: 4.0,
+        re: 3000000,
+        panels: 80,
+        playing: true,
+        speedMult: 1.0,
+        layers: {
+          streamlines: true,
+          smoke: true,
+          cp: true,
+          guides: true,
+          markers: true,
+          ghost: true
+        },
+        showBenchmark: false,
+        activeChart: 'cp',
+        ghost: null,
+        current: null,
+        velGrid: null
+      };
+
+      function getNacaCode() {
+        return `${state.m}${state.m === 0 ? 0 : state.p}${String(state.t).padStart(2, '0')}`;
+      }
+
+      // =========================================================================
+      // 3. GEOMETRY ENGINE (Cosine-Spaced NACA 4-Digit + .dat + Flap)
+      // =========================================================================
+      function interpSurface(pts, xTarget) {
+        const asc = pts[0][0] <= pts[pts.length - 1][0];
+        const arr = asc ? pts : [...pts].reverse();
+        if (xTarget <= arr[0][0]) return arr[0][1];
+        if (xTarget >= arr[arr.length - 1][0]) return arr[arr.length - 1][1];
+        for (let i = 0; i < arr.length - 1; i++) {
+          const x0 = arr[i][0], x1 = arr[i + 1][0];
+          if (xTarget >= x0 && xTarget <= x1) {
+            const frac = x1 === x0 ? 0 : (xTarget - x0) / (x1 - x0);
+            return arr[i][1] + frac * (arr[i + 1][1] - arr[i][1]);
+          }
+        }
+        return 0;
+      }
+
+      function generateAirfoilGeometry(opts) {
+        const n = Math.floor(opts.panels / 2);
+        const upper = [], lower = [], camberLine = [];
+
+        if (opts.sourceType === 'dat') {
+          const preset = AIRCRAFT_PRESETS.find(pr => pr.id === opts.presetId);
+          for (let k = 0; k <= n; k++) {
+            const x = 0.5 * (1 - Math.cos((Math.PI * k) / n));
+            const yu = interpSurface(preset.upper, x);
+            const yl = interpSurface(preset.lower, x);
+            upper.push({ x, y: yu });
+            lower.push({ x, y: yl });
+            camberLine.push({ x, y: 0.5 * (yu + yl) });
+          }
+        } else {
+          const m = opts.m / 100, p = opts.p / 10, t = opts.t / 100;
+          const isSym = (m === 0 || p === 0);
+          for (let k = 0; k <= n; k++) {
+            const x = 0.5 * (1 - Math.cos((Math.PI * k) / n));
+            const yt = 5 * t * (
+              0.2969 * Math.sqrt(x) - 0.1260 * x - 0.3516 * x * x
+              + 0.2843 * x * x * x - 0.1036 * x * x * x * x
+            );
+            let yc = 0, dyc = 0;
+            if (!isSym) {
+              if (x < p) {
+                yc = (m / (p * p)) * (2 * p * x - x * x);
+                dyc = (2 * m / (p * p)) * (p - x);
+              } else {
+                const om = 1 - p;
+                yc = (m / (om * om)) * ((1 - 2 * p) + 2 * p * x - x * x);
+                dyc = (2 * m / (om * om)) * (p - x);
+              }
+            }
+            const theta = Math.atan(dyc);
+            upper.push({ x: x - yt * Math.sin(theta), y: yc + yt * Math.cos(theta) });
+            lower.push({ x: x + yt * Math.sin(theta), y: yc - yt * Math.cos(theta) });
+            camberLine.push({ x, y: yc });
+          }
+        }
+
+        // Trailing-edge flap deflection around hinge at (0.75, yc(0.75))
+        if (Math.abs(opts.flapDeg) > 1e-4) {
+          const xHinge = 0.75;
+          let hingeIdx = 0;
+          for (let k = 1; k <= n; k++) {
+            if (Math.abs(camberLine[k].x - xHinge) < Math.abs(camberLine[hingeIdx].x - xHinge)) hingeIdx = k;
+          }
+          const yHinge = camberLine[hingeIdx].y;
+          const rad = -(opts.flapDeg * Math.PI) / 180;
+          const cosR = Math.cos(rad), sinR = Math.sin(rad);
+          const rot = (pt) => {
+            if (pt.x <= xHinge) return pt;
+            const dx = pt.x - xHinge, dy = pt.y - yHinge;
+            return { x: xHinge + dx * cosR - dy * sinR, y: yHinge + dx * sinR + dy * cosR };
+          };
+          for (let k = 0; k <= n; k++) {
+            upper[k] = rot(upper[k]);
+            lower[k] = rot(lower[k]);
+            camberLine[k] = rot(camberLine[k]);
+          }
+        }
+
+        const teX = 0.5 * (upper[n].x + lower[n].x);
+        const teY = 0.5 * (upper[n].y + lower[n].y);
+        upper[n] = { x: teX, y: teY };
+        lower[n] = { x: teX, y: teY };
+        upper[0] = { x: 0, y: 0 };
+        lower[0] = { x: 0, y: 0 };
+
+        // Clockwise loop: TE -> Lower -> LE -> Upper -> TE
+        const nodes = [];
+        for (let k = n; k >= 0; k--) nodes.push(lower[k]);
+        for (let k = 1; k <= n; k++) nodes.push(upper[k]);
+        return { nodes, camberLine };
+      }
+
+      // =========================================================================
+      // 4. 2D HESS-SMITH PANEL SOLVER + VISCOUS BOUNDARY LAYER
+      // =========================================================================
+      function solveLinearSystem(A, b) {
+        const n = b.length;
+        const M = A.map((row, i) => {
+          const r = new Float64Array(n + 1);
+          for (let j = 0; j < n; j++) r[j] = row[j];
+          r[n] = b[i];
+          return r;
+        });
+        for (let k = 0; k < n; k++) {
+          let maxRow = k, maxVal = Math.abs(M[k][k]);
+          for (let i = k + 1; i < n; i++) {
+            const v = Math.abs(M[i][k]);
+            if (v > maxVal) { maxVal = v; maxRow = i; }
+          }
+          if (maxRow !== k) { const tmp = M[k]; M[k] = M[maxRow]; M[maxRow] = tmp; }
+          const pivot = M[k][k];
+          if (Math.abs(pivot) < 1e-12) continue;
+          for (let i = k + 1; i < n; i++) {
+            const f = M[i][k] / pivot;
+            for (let j = k; j <= n; j++) M[i][j] -= f * M[k][j];
+          }
+        }
+        const x = new Float64Array(n);
+        for (let i = n - 1; i >= 0; i--) {
+          let sum = M[i][n];
+          for (let j = i + 1; j < n; j++) sum -= M[i][j] * x[j];
+          x[i] = Math.abs(M[i][i]) < 1e-12 ? 0 : sum / M[i][i];
+        }
+        return x;
+      }
+
+      function solveAirfoil(nodes, aoaDeg, Re) {
+        const N = nodes.length - 1;
+        const alpha = (aoaDeg * Math.PI) / 180;
+        const xc = new Float64Array(N), yc = new Float64Array(N);
+        const len = new Float64Array(N), theta = new Float64Array(N);
+        const cosT = new Float64Array(N), sinT = new Float64Array(N);
+
+        for (let i = 0; i < N; i++) {
+          const dx = nodes[i + 1].x - nodes[i].x;
+          const dy = nodes[i + 1].y - nodes[i].y;
+          len[i] = Math.hypot(dx, dy);
+          theta[i] = Math.atan2(dy, dx);
+          cosT[i] = Math.cos(theta[i]);
+          sinT[i] = Math.sin(theta[i]);
+          xc[i] = 0.5 * (nodes[i].x + nodes[i + 1].x);
+          yc[i] = 0.5 * (nodes[i].y + nodes[i + 1].y);
+        }
+
+        const INV_2PI = 1 / (2 * Math.PI);
+        const A = Array.from({ length: N + 1 }, () => new Float64Array(N + 1));
+        const b = new Float64Array(N + 1);
+        const VtS = Array.from({ length: N }, () => new Float64Array(N));
+        const VtV = new Float64Array(N);
+
+        for (let i = 0; i < N; i++) {
+          let vnVSum = 0, vtVSum = 0;
+          for (let j = 0; j < N; j++) {
+            let us, vs, uv, vv;
+            if (i === j) {
+              us = -0.5 * sinT[j]; vs = 0.5 * cosT[j];
+              uv =  0.5 * cosT[j]; vv = 0.5 * sinT[j];
+            } else {
+              const dx = xc[i] - nodes[j].x, dy = yc[i] - nodes[j].y;
+              const xs = dx * cosT[j] + dy * sinT[j];
+              const ys = -dx * sinT[j] + dy * cosT[j];
+              const r1sq = xs * xs + ys * ys;
+              const r2sq = (xs - len[j]) * (xs - len[j]) + ys * ys;
+              const lnTerm = 0.5 * Math.log(Math.max(r2sq, 1e-18) / Math.max(r1sq, 1e-18));
+              const beta = Math.atan2(ys * len[j], xs * xs - xs * len[j] + ys * ys);
+
+              const usL = -INV_2PI * lnTerm, vsL = INV_2PI * beta;
+              const uvL =  INV_2PI * beta,   vvL = INV_2PI * lnTerm;
+
+              us = usL * cosT[j] - vsL * sinT[j];
+              vs = usL * sinT[j] + vsL * cosT[j];
+              uv = uvL * cosT[j] - vvL * sinT[j];
+              vv = uvL * sinT[j] + vvL * cosT[j];
+            }
+            A[i][j] = -us * sinT[i] + vs * cosT[i];
+            VtS[i][j] = us * cosT[i] + vs * sinT[i];
+            vnVSum += -uv * sinT[i] + vv * cosT[i];
+            vtVSum +=  uv * cosT[i] + vv * sinT[i];
+          }
+          A[i][N] = vnVSum;
+          VtV[i] = vtVSum;
+          b[i] = Math.sin(theta[i] - alpha);
+        }
+
+        // Kutta condition
+        for (let j = 0; j < N; j++) A[N][j] = VtS[0][j] + VtS[N - 1][j];
+        A[N][N] = VtV[0] + VtV[N - 1];
+        b[N] = -Math.cos(theta[0] - alpha) - Math.cos(theta[N - 1] - alpha);
+
+        const sol = solveLinearSystem(A, b);
+        const q = sol.subarray(0, N);
+        const gamma = sol[N];
+
+        const Vt = new Float64Array(N), Cp = new Float64Array(N);
+        let perim = 0, Cm = 0;
+        for (let i = 0; i < N; i++) {
+          let v = Math.cos(theta[i] - alpha) + gamma * VtV[i];
+          for (let j = 0; j < N; j++) v += VtS[i][j] * q[j];
+          Vt[i] = v;
+          Cp[i] = 1 - v * v;
+          perim += len[i];
+          Cm += Cp[i] * len[i] * ((xc[i] - 0.25) * cosT[i] + yc[i] * sinT[i]);
+        }
+
+        const clInviscid = 2 * gamma * perim;
+        const bl = computeViscousBL(xc, yc, len, Vt, Re, aoaDeg);
+
+        let cl = clInviscid, cd = bl.cd, stalled = bl.stalled;
+        if (stalled && bl.xSepUpper < 0.92) {
+          const factor = Math.pow(0.5 * (1 + Math.sqrt(Math.max(0.05, bl.xSepUpper))), 2);
+          cl = clInviscid * Math.max(0.45, factor);
+          cd = bl.cd + 0.18 * Math.pow(1 - bl.xSepUpper, 2.2);
+        }
+
+        return {
+          N, nodes, xc, yc, len, theta, cosT, sinT, q, gamma, alpha,
+          Vt, Cp, cl, cd, cm: Cm, ld: Math.abs(cd) > 1e-6 ? cl / cd : 0,
+          stagX: bl.stagX, stagY: bl.stagY,
+          xTrUpper: bl.xTrUpper, yTrUpper: bl.yTrUpper,
+          xTrLower: bl.xTrLower, yTrLower: bl.yTrLower,
+          stalled, xSepUpper: bl.xSepUpper, ySepUpper: bl.ySepUpper
+        };
+      }
+
+      function computeViscousBL(xc, yc, len, Vt, Re, aoaDeg) {
+        const N = Vt.length;
+        let stagIdx = Math.floor(N / 2);
+        for (let i = Math.floor(N * 0.2); i < Math.floor(N * 0.8); i++) {
+          if (Vt[i] <= 0 && Vt[i + 1] > 0) { stagIdx = i; break; }
+        }
+
+        function marchSurface(indices) {
+          const m = indices.length;
+          if (m < 3) return { thetaTE: 0.001, HTE: 1.4, ueTE: 0.9, xTr: 1.0, yTr: 0, separated: false, xSep: 1.0, ySep: 0 };
+          const s = new Float64Array(m), ue = new Float64Array(m);
+          for (let k = 0; k < m; k++) {
+            const idx = indices[k];
+            ue[k] = Math.max(Math.abs(Vt[idx]), 0.02);
+            s[k] = k === 0 ? 0.5 * len[idx] : s[k - 1] + 0.5 * (len[indices[k - 1]] + len[idx]);
+          }
+          let isTurb = false, xTr = 1.0, yTr = 0, separated = false, xSep = 1.0, ySep = 0;
+          let intU5 = 0;
+          let theta = Math.sqrt(0.075 / Math.max(Re * (ue[1] / Math.max(s[1], 1e-4)), 1e3));
+          let H = 2.6, H1 = 3.3 + 0.8234 * Math.pow(H - 1.1, -1.287);
+
+          for (let k = 1; k < m; k++) {
+            const ds = Math.max(s[k] - s[k - 1], 1e-5);
+            const dueDs = (ue[k] - ue[k - 1]) / ds;
+            if (!isTurb) {
+              intU5 += 0.5 * (Math.pow(ue[k - 1], 5) + Math.pow(ue[k], 5)) * ds;
+              theta = Math.sqrt(Math.max((0.45 / (Re * Math.pow(ue[k], 6))) * intU5, 1e-12));
+              let lam = Re * theta * theta * dueDs;
+              const ReS = Re * ue[k] * s[k], ReTh = Re * ue[k] * theta;
+              const michel = 1.174 * (1 + 22400 / Math.max(ReS, 100)) * Math.pow(Math.max(ReS, 100), 0.46);
+              if (ReTh >= michel || lam <= -0.09) {
+                isTurb = true; xTr = xc[indices[k]]; yTr = yc[indices[k]];
+                H = 1.4; H1 = 3.3 + 0.8234 * Math.pow(H - 1.1, -1.287);
+              } else {
+                lam = Math.max(-0.09, Math.min(0.25, lam));
+                H = lam >= 0 ? (2.61 - 3.75 * lam + 5.24 * lam * lam) : (2.088 + 0.0731 / (lam + 0.14));
+              }
+            } else {
+              const ReTh = Math.max(Re * ue[k] * theta, 100);
+              const Cf = 0.246 * Math.pow(10, -0.678 * H) * Math.pow(ReTh, -0.268);
+              const dTheta = (0.5 * Cf - (H + 2) * (theta / ue[k]) * dueDs) * ds;
+              const thH1 = theta * H1;
+              const dThH1 = (0.0306 * Math.pow(Math.max(H1 - 3.0, 0.05), -0.6169) - (thH1 / ue[k]) * dueDs) * ds;
+              theta = Math.max(theta + dTheta, 1e-6);
+              H1 = Math.max(thH1 + dThH1, theta * 3.35) / theta;
+              H = H1 >= 5.3 ? (1.1 + 0.86 * Math.pow(H1 - 3.3, -0.777)) : (0.6778 + 1.1538 * Math.pow(Math.max(H1 - 3.3, 0.05), -0.326));
+              H = Math.max(1.2, Math.min(3.5, H));
+              if (H > 2.4 && xc[indices[k]] > 0.15 && !separated) {
+                separated = true; xSep = xc[indices[k]]; ySep = yc[indices[k]]; break;
+              }
+            }
+          }
+          return { thetaTE: theta, HTE: Math.min(H, 2.4), ueTE: Math.max(0.75, Math.min(1.15, ue[m - 1])), xTr, yTr, separated, xSep, ySep };
+        }
+
+        const upIdx = [], loIdx = [];
+        for (let i = stagIdx + 1; i < N; i++) upIdx.push(i);
+        for (let i = stagIdx; i >= 0; i--) loIdx.push(i);
+        const up = marchSurface(upIdx), lo = marchSurface(loIdx);
+
+        const cd = Math.max(0.0035,
+          2 * up.thetaTE * Math.pow(up.ueTE, (up.HTE + 5) / 2) +
+          2 * lo.thetaTE * Math.pow(lo.ueTE, (lo.HTE + 5) / 2)
+        );
+        const stalled = up.separated || Math.abs(aoaDeg) >= 14.5;
+        const xSepUpper = up.separated ? up.xSep : (Math.abs(aoaDeg) >= 14.5 ? Math.max(0.25, 1.0 - (Math.abs(aoaDeg) - 13.5) * 0.18) : 1.0);
+
+        return {
+          stagX: xc[stagIdx], stagY: yc[stagIdx],
+          xTrUpper: up.xTr, yTrUpper: up.yTr,
+          xTrLower: lo.xTr, yTrLower: lo.yTr,
+          cd, stalled, xSepUpper, ySepUpper: up.ySep
+        };
+      }
+
+      function getFieldVelocity(sol, x, y) {
+        const INV_2PI = 1 / (2 * Math.PI);
+        let u = Math.cos(sol.alpha), v = Math.sin(sol.alpha);
+        const { N, nodes, len, cosT, sinT, q, gamma } = sol;
+        for (let j = 0; j < N; j++) {
+          const dx = x - nodes[j].x, dy = y - nodes[j].y;
+          const xs = dx * cosT[j] + dy * sinT[j];
+          const ys = -dx * sinT[j] + dy * cosT[j];
+          const r1sq = xs * xs + ys * ys;
+          const r2sq = (xs - len[j]) * (xs - len[j]) + ys * ys;
+          if (r1sq < 1e-6 || r2sq < 1e-6) continue;
+          const lnTerm = 0.5 * Math.log(r2sq / r1sq);
+          const beta = Math.atan2(ys * len[j], xs * xs - xs * len[j] + ys * ys);
+          const uL = -INV_2PI * lnTerm * q[j] + INV_2PI * beta * gamma;
+          const vL =  INV_2PI * beta * q[j] + INV_2PI * lnTerm * gamma;
+          u += uL * cosT[j] - vL * sinT[j];
+          v += uL * sinT[j] + vL * cosT[j];
+        }
+        return { u, v };
+      }
+
+      function buildVelocityGrid(sol) {
+        const nx = 60, ny = 40;
+        const xMin = -0.85, xMax = 1.95, yMin = -0.85, yMax = 0.85;
+        const uGrid = new Float32Array(nx * ny), vGrid = new Float32Array(nx * ny);
+        const cosA = Math.cos(sol.alpha), sinA = Math.sin(sol.alpha);
+        for (let iy = 0; iy < ny; iy++) {
+          const yt = yMin + (iy / (ny - 1)) * (yMax - yMin);
+          for (let ix = 0; ix < nx; ix++) {
+            const xt = xMin + (ix / (nx - 1)) * (xMax - xMin);
+            const dx = xt - 0.25;
+            const xb = 0.25 + dx * cosA - yt * sinA;
+            const yb = dx * sinA + yt * cosA;
+            const vb = getFieldVelocity(sol, xb, yb);
+            const idx = iy * nx + ix;
+            uGrid[idx] = Math.max(-0.5, Math.min(2.8, vb.u * cosA + vb.v * sinA));
+            vGrid[idx] = Math.max(-1.8, Math.min(1.8, -vb.u * sinA + vb.v * cosA));
+          }
+        }
+        return { nx, ny, xMin, xMax, yMin, yMax, uGrid, vGrid };
+      }
+
+      function sampleVelocityGrid(grid, xt, yt) {
+        const fx = ((xt - grid.xMin) / (grid.xMax - grid.xMin)) * (grid.nx - 1);
+        const fy = ((yt - grid.yMin) / (grid.yMax - grid.yMin)) * (grid.ny - 1);
+        if (fx < 0 || fx >= grid.nx - 1 || fy < 0 || fy >= grid.ny - 1) return { u: 1, v: 0 };
+        const ix = Math.floor(fx), iy = Math.floor(fy);
+        const tx = fx - ix, ty = fy - iy;
+        const i00 = iy * grid.nx + ix;
+        const u = (1 - tx) * (1 - ty) * grid.uGrid[i00] + tx * (1 - ty) * grid.uGrid[i00 + 1]
+                + (1 - tx) * ty * grid.uGrid[i00 + grid.nx] + tx * ty * grid.uGrid[i00 + grid.nx + 1];
+        const v = (1 - tx) * (1 - ty) * grid.vGrid[i00] + tx * (1 - ty) * grid.vGrid[i00 + 1]
+                + (1 - tx) * ty * grid.vGrid[i00 + grid.nx] + tx * ty * grid.vGrid[i00 + grid.nx + 1];
+        return { u, v };
+      }
+
+      function computePolarSweep(nodes, Re) {
+        const sweep = [];
+        for (let a = -8; a <= 20; a += 2) {
+          const r = solveAirfoil(nodes, a, Re);
+          sweep.push({ aoa: a, cl: r.cl, cd: r.cd, cm: r.cm, ld: r.ld, stalled: r.stalled });
+        }
+        return sweep;
+      }
+
+      // =========================================================================
+      // 5. ACTIVE 60 FPS WIND-TUNNEL CANVAS (BEIGE GRAPH PAPER & CROSS-HATCHING)
+      // =========================================================================
+      const wtCanvas = document.getElementById('wind-tunnel-canvas');
+      const wtCtx = wtCanvas.getContext('2d');
+      let particles = [];
+      let wakePhase = 0;
+
+      function initParticles() {
+        particles = [];
+        for (let i = 0; i < 280; i++) {
+          particles.push({
+            x: -0.85 + Math.random() * 2.8,
+            y: -0.76 + Math.random() * 1.52,
+            trail: []
+          });
+        }
+      }
+
+      function bodyToTunnel(xb, yb, alpha) {
+        const cosA = Math.cos(alpha), sinA = Math.sin(alpha);
+        const dx = xb - 0.25;
+        return { x: 0.25 + dx * cosA + yb * sinA, y: -dx * sinA + yb * cosA };
+      }
+
+      function pointInPolygon(px, py, poly) {
+        let inside = false;
+        for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+          const xi = poly[i].x, yi = poly[i].y, xj = poly[j].x, yj = poly[j].y;
+          if (((yi > py) !== (yj > py)) && (px < ((xj - xi) * (py - yi)) / (yj - yi + 1e-12) + xi)) inside = !inside;
+        }
+        return inside;
+      }
+
+      // Vintage Ink Velocity Palette: Navy (slow) -> Ochre (freestream) -> Terracotta (fast)
+      function speedToInkColor(spd) {
+        const t = Math.max(0, Math.min(1, (spd - 0.6) / 0.85));
+        if (t < 0.5) {
+          const k = t / 0.5;
+          return `rgb(${Math.round(35 + k * 177)}, ${Math.round(78 + k * 72)}, ${Math.round(112 - k * 70)})`;
+        } else {
+          const k = (t - 0.5) / 0.5;
+          return `rgb(${Math.round(212 - k * 12)}, ${Math.round(150 - k * 75)}, ${Math.round(42 + k * 7)})`;
+        }
+      }
+
+      function renderWindTunnel() {
+        const rect = wtCanvas.parentElement.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        if (wtCanvas.width !== Math.floor(rect.width * dpr) || wtCanvas.height !== Math.floor(rect.height * dpr)) {
+          wtCanvas.width = Math.floor(rect.width * dpr);
+          wtCanvas.height = Math.floor(rect.height * dpr);
+        }
+
+        const W = wtCanvas.width, H = wtCanvas.height;
+        const ctx = wtCtx;
+        const isNight = document.documentElement.classList.contains('night-ink');
+        const inkColor = isNight ? '#F2E8D5' : '#1F1B16';
+        const paperColor = isNight ? '#231F1A' : '#F7F1E1';
+
+        ctx.save();
+        ctx.fillStyle = paperColor;
+        ctx.fillRect(0, 0, W, H);
+
+        const scale = Math.min(W / 2.55, H / 1.55);
+        const cx = W * 0.42, cy = H * 0.52;
+        const toScreen = (tx, ty) => ({ x: cx + (tx - 0.25) * scale, y: cy - ty * scale });
+
+        // Engineering Graph-Paper Grid (Minor & Major Sepia/Olive Lines)
+        const minorStep = 0.125;
+        ctx.lineWidth = 1;
+        for (let gx = -1.5; gx <= 2.5; gx += minorStep) {
+          const isMajor = Math.abs(gx % 0.5) < 1e-4;
+          ctx.strokeStyle = isNight
+            ? (isMajor ? 'rgba(242,232,213,0.14)' : 'rgba(242,232,213,0.05)')
+            : (isMajor ? 'rgba(90,80,67,0.22)' : 'rgba(90,80,67,0.09)');
+          const p = toScreen(gx, 0);
+          ctx.beginPath(); ctx.moveTo(p.x, 0); ctx.lineTo(p.x, H); ctx.stroke();
+        }
+        for (let gy = -1.25; gy <= 1.25; gy += minorStep) {
+          const isMajor = Math.abs(gy % 0.5) < 1e-4;
+          ctx.strokeStyle = isNight
+            ? (isMajor ? 'rgba(242,232,213,0.14)' : 'rgba(242,232,213,0.05)')
+            : (isMajor ? 'rgba(90,80,67,0.22)' : 'rgba(90,80,67,0.09)');
+          const p = toScreen(0, gy);
+          ctx.beginPath(); ctx.moveTo(0, p.y); ctx.lineTo(W, p.y); ctx.stroke();
+        }
+
+        if (!state.current || !state.velGrid) { ctx.restore(); return; }
+        const sol = state.current.solution;
+        const alpha = sol.alpha;
+        const tunnelPoly = sol.nodes.map(pt => bodyToTunnel(pt.x, pt.y, alpha));
+
+        // 1. Continuous Ink Streamlines
+        if (state.layers.streamlines) {
+          ctx.lineWidth = 1.2 * dpr;
+          ctx.strokeStyle = isNight ? 'rgba(107, 163, 204, 0.35)' : 'rgba(35, 78, 112, 0.28)';
+          const numLines = 15;
+          for (let s = 0; s < numLines; s++) {
+            let x = -0.82, y = -0.70 + (s / (numLines - 1)) * 1.40;
+            ctx.beginPath();
+            const st = toScreen(x, y);
+            ctx.moveTo(st.x, st.y);
+            for (let k = 0; k < 150; k++) {
+              const v1 = sampleVelocityGrid(state.velGrid, x, y);
+              const v2 = sampleVelocityGrid(state.velGrid, x + 0.01 * v1.u, y + 0.01 * v1.v);
+              x += 0.02 * v2.u; y += 0.02 * v2.v;
+              if (x > 1.92 || Math.abs(y) > 0.84 || pointInPolygon(x, y, tunnelPoly)) break;
+              const sp = toScreen(x, y);
+              ctx.lineTo(sp.x, sp.y);
+            }
+            ctx.stroke();
+          }
+        }
+
+        // 2. Active Velocity-Tinted Smoke Ribbons
+        if (state.layers.smoke) {
+          const dt = 0.016 * state.speedMult;
+          for (let i = 0; i < particles.length; i++) {
+            const p = particles[i];
+            if (state.playing) {
+              const v1 = sampleVelocityGrid(state.velGrid, p.x, p.y);
+              const v2 = sampleVelocityGrid(state.velGrid, p.x + 0.5 * dt * v1.u, p.y + 0.5 * dt * v1.v);
+              p.x += v2.u * dt; p.y += v2.v * dt;
+              p.trail.push({ x: p.x, y: p.y, spd: Math.hypot(v2.u, v2.v) });
+              if (p.trail.length > 10) p.trail.shift();
+              if (p.x > 1.90 || Math.abs(p.y) > 0.83 || pointInPolygon(p.x, p.y, tunnelPoly)) {
+                p.x = -0.84; p.y = -0.74 + Math.random() * 1.48; p.trail = [];
+              }
+            }
+            if (p.trail.length > 1) {
+              ctx.beginPath();
+              const s0 = toScreen(p.trail[0].x, p.trail[0].y);
+              ctx.moveTo(s0.x, s0.y);
+              for (let k = 1; k < p.trail.length; k++) {
+                const sk = toScreen(p.trail[k].x, p.trail[k].y);
+                ctx.lineTo(sk.x, sk.y);
+              }
+              ctx.strokeStyle = speedToInkColor(p.trail[p.trail.length - 1].spd);
+              ctx.lineWidth = 2.1 * dpr;
+              ctx.stroke();
+            }
+          }
+        }
+
+        // 3. Turbulent Wake Eddies when Stalled
+        if (sol.stalled) {
+          if (state.playing) wakePhase += 0.08 * state.speedMult;
+          const sepT = bodyToTunnel(sol.xSepUpper, sol.ySepUpper, alpha);
+          ctx.strokeStyle = isNight ? 'rgba(224, 106, 80, 0.7)' : 'rgba(200, 75, 49, 0.65)';
+          ctx.lineWidth = 1.6 * dpr;
+          for (let e = 0; e < 4; e++) {
+            const ex = sepT.x + 0.16 + e * 0.22 + (Math.sin(wakePhase + e) * 0.03);
+            const ey = sepT.y + 0.06 + Math.cos(wakePhase * 1.3 + e * 1.7) * 0.05;
+            const ep = toScreen(ex, ey);
+            const rad = (10 + e * 4) * dpr;
+            ctx.beginPath();
+            ctx.arc(ep.x, ep.y, rad, wakePhase + e, wakePhase + e + Math.PI * 1.45);
+            ctx.stroke();
+          }
+        }
+
+        // 4. Ghost Reference Overlay
+        if (state.ghost && state.layers.ghost) {
+          const gPoly = state.ghost.nodes.map(pt => bodyToTunnel(pt.x, pt.y, alpha));
+          ctx.beginPath();
+          gPoly.forEach((pt, idx) => {
+            const sp = toScreen(pt.x, pt.y);
+            if (idx === 0) ctx.moveTo(sp.x, sp.y); else ctx.lineTo(sp.x, sp.y);
+          });
+          ctx.closePath();
+          ctx.setLineDash([6 * dpr, 4 * dpr]);
+          ctx.strokeStyle = '#D4962A';
+          ctx.lineWidth = 2 * dpr;
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        // 5. Pressure (Cp) Vector Arrows
+        if (state.layers.cp) {
+          const cpScale = 0.08;
+          const cosA = Math.cos(alpha), sinA = Math.sin(alpha);
+          for (let i = 0; i < sol.N; i += Math.max(1, Math.floor(sol.N / 42))) {
+            const cpVal = Math.max(-2.8, Math.min(1.2, sol.Cp[i]));
+            const base = bodyToTunnel(sol.xc[i], sol.yc[i], alpha);
+            const nxB = -sol.sinT[i], nyB = sol.cosT[i];
+            const nxT = nxB * cosA + nyB * sinA;
+            const nyT = -nxB * sinA + nyB * cosA;
+            const vecLen = -cpVal * cpScale;
+            const p0 = toScreen(base.x, base.y);
+            const p1 = toScreen(base.x + nxT * vecLen, base.y + nyT * vecLen);
+            ctx.beginPath();
+            ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y);
+            ctx.strokeStyle = cpVal < 0 ? '#C84B31' : '#234E70';
+            ctx.lineWidth = 1.8 * dpr;
+            ctx.stroke();
+          }
+        }
+
+        // 6. Airfoil Body with Comic/Blueprint Diagonal Cross-Hatching
+        ctx.save();
+        ctx.beginPath();
+        tunnelPoly.forEach((pt, idx) => {
+          const sp = toScreen(pt.x, pt.y);
+          if (idx === 0) ctx.moveTo(sp.x, sp.y); else ctx.lineTo(sp.x, sp.y);
+        });
+        ctx.closePath();
+        ctx.fillStyle = isNight ? '#352E26' : '#E8DCC2';
+        ctx.fill();
+        ctx.clip();
+
+        // Diagonal drafting hatch lines inside airfoil
+        ctx.strokeStyle = isNight ? 'rgba(242,232,213,0.18)' : 'rgba(31,27,22,0.18)';
+        ctx.lineWidth = 1.1 * dpr;
+        const hatchGap = 9 * dpr;
+        for (let hx = -H; hx < W + H; hx += hatchGap) {
+          ctx.beginPath(); ctx.moveTo(hx, 0); ctx.lineTo(hx - H, H); ctx.stroke();
+        }
+        ctx.restore();
+
+        // Crisp Ink Outline
+        ctx.beginPath();
+        tunnelPoly.forEach((pt, idx) => {
+          const sp = toScreen(pt.x, pt.y);
+          if (idx === 0) ctx.moveTo(sp.x, sp.y); else ctx.lineTo(sp.x, sp.y);
+        });
+        ctx.closePath();
+        ctx.strokeStyle = inkColor;
+        ctx.lineWidth = 2.6 * dpr;
+        ctx.stroke();
+
+        // 7. Chord & Mean Camber Lines
+        if (state.layers.guides) {
+          const pLE = toScreen(bodyToTunnel(0, 0, alpha).x, bodyToTunnel(0, 0, alpha).y);
+          const pTE = toScreen(bodyToTunnel(sol.nodes[0].x, sol.nodes[0].y, alpha).x, bodyToTunnel(sol.nodes[0].x, sol.nodes[0].y, alpha).y);
+          ctx.beginPath(); ctx.moveTo(pLE.x, pLE.y); ctx.lineTo(pTE.x, pTE.y);
+          ctx.setLineDash([4 * dpr, 4 * dpr]);
+          ctx.strokeStyle = inkColor;
+          ctx.lineWidth = 1.3 * dpr;
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.beginPath();
+          state.current.camberLine.forEach((pt, idx) => {
+            const tpt = bodyToTunnel(pt.x, pt.y, alpha);
+            const sp = toScreen(tpt.x, tpt.y);
+            if (idx === 0) ctx.moveTo(sp.x, sp.y); else ctx.lineTo(sp.x, sp.y);
+          });
+          ctx.strokeStyle = '#D4962A';
+          ctx.lineWidth = 1.8 * dpr;
+          ctx.stroke();
+        }
+
+        // 8. Boundary Layer Markers (Stagnation, Transition, Separation)
+        if (state.layers.markers) {
+          const drawDot = (xb, yb, fill, label) => {
+            const tpt = bodyToTunnel(xb, yb, alpha);
+            const sp = toScreen(tpt.x, tpt.y);
+            ctx.beginPath(); ctx.arc(sp.x, sp.y, 4.8 * dpr, 0, Math.PI * 2);
+            ctx.fillStyle = fill; ctx.fill();
+            ctx.strokeStyle = inkColor; ctx.lineWidth = 1.6 * dpr; ctx.stroke();
+            if (label) {
+              ctx.font = `700 ${11 * dpr}px "Courier Prime", monospace`;
+              ctx.fillStyle = inkColor;
+              ctx.fillText(label, sp.x + 7 * dpr, sp.y - 6 * dpr);
+            }
+          };
+          drawDot(sol.stagX, sol.stagY, '#234E70', 'STAG');
+          if (sol.xTrUpper < 0.98) drawDot(sol.xTrUpper, sol.yTrUpper, '#D4962A', 'TR');
+          if (sol.xTrLower < 0.98) drawDot(sol.xTrLower, sol.yTrLower, '#D4962A', '');
+          if (sol.stalled && sol.xSepUpper < 0.95) drawDot(sol.xSepUpper, sol.ySepUpper, '#C84B31', 'SEP');
+        }
+
+        ctx.restore();
+      }
+
+      function animateLoop() {
+        renderWindTunnel();
+        requestAnimationFrame(animateLoop);
+      }
+
+      // =========================================================================
+      // 6. INKED GRAPH-PAPER POLAR CHARTS
+      // =========================================================================
+      const polarCanvas = document.getElementById('polar-canvas');
+      const polarCtx = polarCanvas.getContext('2d');
+      const tooltipEl = document.getElementById('chart-tooltip');
+      let lastChartMeta = null;
+
+      function renderPolarChart() {
+        const rect = polarCanvas.parentElement.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        polarCanvas.width = Math.max(200, Math.floor((rect.width - 16) * dpr));
+        polarCanvas.height = Math.max(180, Math.floor((rect.height - 16) * dpr));
+
+        const W = polarCanvas.width, H = polarCanvas.height;
+        const ctx = polarCtx;
+        const isNight = document.documentElement.classList.contains('night-ink');
+        const ink = isNight ? '#F2E8D5' : '#1F1B16';
+        const gridInk = isNight ? 'rgba(242,232,213,0.15)' : 'rgba(90,80,67,0.22)';
+
+        ctx.clearRect(0, 0, W, H);
+        if (!state.current) return;
+
+        const pad = { l: 46 * dpr, r: 16 * dpr, t: 16 * dpr, b: 32 * dpr };
+        const plotW = W - pad.l - pad.r, plotH = H - pad.t - pad.b;
+        const sol = state.current.solution, sweep = state.current.sweep, tab = state.activeChart;
+
+        let xMin, xMax, yMin, yMax, xLabel, invertY = false;
+        if (tab === 'cp') { xMin = 0; xMax = 1; yMin = -2.8; yMax = 1.2; invertY = true; xLabel = 'Chord Position (x/c)'; }
+        else if (tab === 'cl') { xMin = -8; xMax = 20; yMin = -1.0; yMax = 2.0; xLabel = 'Angle of Attack α (°)'; }
+        else if (tab === 'polar') { xMin = 0; xMax = 0.04; yMin = -0.8; yMax = 2.0; xLabel = 'Drag Coefficient CD'; }
+        else { xMin = -8; xMax = 20; yMin = -40; yMax = 140; xLabel = 'Angle of Attack α (°)'; }
+
+        const mapX = (v) => pad.l + ((v - xMin) / (xMax - xMin)) * plotW;
+        const mapY = (v) => invertY
+          ? pad.t + ((v - yMin) / (yMax - yMin)) * plotH
+          : pad.t + plotH - ((v - yMin) / (yMax - yMin)) * plotH;
+
+        lastChartMeta = { pad, plotW, plotH, xMin, xMax, yMin, yMax, invertY, dpr, tab };
+
+        // Graph Paper Grid & Ink Frame
+        ctx.strokeStyle = gridInk; ctx.lineWidth = 1;
+        ctx.font = `700 ${10 * dpr}px "Courier Prime", monospace`;
+        ctx.fillStyle = ink;
+
+        for (let i = 0; i <= 4; i++) {
+          const xv = xMin + (i / 4) * (xMax - xMin);
+          const sx = mapX(xv);
+          ctx.beginPath(); ctx.moveTo(sx, pad.t); ctx.lineTo(sx, pad.t + plotH); ctx.stroke();
+          ctx.textAlign = 'center';
+          ctx.fillText(tab === 'polar' ? xv.toFixed(3) : xv.toFixed(1), sx, pad.t + plotH + 14 * dpr);
+
+          const yv = yMin + (i / 4) * (yMax - yMin);
+          const sy = mapY(yv);
+          ctx.beginPath(); ctx.moveTo(pad.l, sy); ctx.lineTo(pad.l + plotW, sy); ctx.stroke();
+          ctx.textAlign = 'right';
+          ctx.fillText(tab === 'ld' ? yv.toFixed(0) : yv.toFixed(1), pad.l - 6 * dpr, sy + 3 * dpr);
+        }
+
+        ctx.strokeStyle = ink; ctx.lineWidth = 1.6 * dpr;
+        ctx.strokeRect(pad.l, pad.t, plotW, plotH);
+        ctx.textAlign = 'center';
+        ctx.fillText(xLabel, pad.l + plotW / 2, H - 4 * dpr);
+
+        const drawCurve = (pts, color, dashed = false) => {
+          ctx.beginPath();
+          let started = false;
+          pts.forEach(pt => {
+            if (pt.x < xMin || pt.x > xMax || pt.y < yMin || pt.y > yMax) return;
+            const sx = mapX(pt.x), sy = mapY(pt.y);
+            if (!started) { ctx.moveTo(sx, sy); started = true; } else ctx.lineTo(sx, sy);
+          });
+          ctx.strokeStyle = color; ctx.lineWidth = 2.4 * dpr;
+          if (dashed) ctx.setLineDash([5 * dpr, 4 * dpr]);
+          ctx.stroke(); ctx.setLineDash([]);
+        };
+
+        // Ghost Overlay Curve
+        if (state.ghost && state.layers.ghost) {
+          if (tab === 'cp') {
+            const gSol = state.ghost.solution, half = Math.floor(gSol.N / 2);
+            const gUp = [];
+            for (let i = half; i < gSol.N; i++) gUp.push({ x: gSol.xc[i], y: gSol.Cp[i] });
+            drawCurve(gUp, '#D4962A', true);
+          } else {
+            drawCurve(state.ghost.sweep.map(s => ({ x: tab === 'polar' ? s.cd : s.aoa, y: tab === 'ld' ? s.ld : s.cl })), '#D4962A', true);
+          }
+        }
+
+        // Active Curve
+        if (tab === 'cp') {
+          const half = Math.floor(sol.N / 2);
+          const lo = [], up = [];
+          for (let i = 0; i < half; i++) lo.push({ x: sol.xc[i], y: sol.Cp[i] });
+          for (let i = half; i < sol.N; i++) up.push({ x: sol.xc[i], y: sol.Cp[i] });
+          drawCurve(up, '#C84B31', false);
+          drawCurve(lo, '#234E70', true);
+        } else {
+          drawCurve(sweep.map(s => ({ x: tab === 'polar' ? s.cd : s.aoa, y: tab === 'ld' ? s.ld : s.cl })), '#C84B31', false);
+
+          const curX = tab === 'polar' ? sol.cd : state.aoa;
+          const curY = tab === 'ld' ? sol.ld : sol.cl;
+          if (curX >= xMin && curX <= xMax && curY >= yMin && curY <= yMax) {
+            ctx.beginPath(); ctx.arc(mapX(curX), mapY(curY), 5 * dpr, 0, Math.PI * 2);
+            ctx.fillStyle = '#D4962A'; ctx.fill();
+            ctx.strokeStyle = ink; ctx.lineWidth = 1.6 * dpr; ctx.stroke();
+          }
+
+          const code = state.sourceType === 'naca4' ? getNacaCode() : null;
+          if (state.showBenchmark && code && BENCHMARKS[code] && (tab === 'cl' || tab === 'polar')) {
+            BENCHMARKS[code].forEach(b => {
+              const bx = tab === 'polar' ? b.cd : b.aoa, by = b.cl;
+              if (bx >= xMin && bx <= xMax && by >= yMin && by <= yMax) {
+                ctx.beginPath(); ctx.arc(mapX(bx), mapY(by), 4 * dpr, 0, Math.PI * 2);
+                ctx.fillStyle = '#234E70'; ctx.fill();
+                ctx.strokeStyle = ink; ctx.lineWidth = 1 * dpr; ctx.stroke();
+              }
+            });
+          }
+        }
+      }
+
+      polarCanvas.addEventListener('mousemove', (e) => {
+        if (!lastChartMeta) return;
+        const rect = polarCanvas.getBoundingClientRect();
+        const mx = (e.clientX - rect.left) * lastChartMeta.dpr;
+        const my = (e.clientY - rect.top) * lastChartMeta.dpr;
+        const { pad, plotW, plotH, xMin, xMax, yMin, yMax, invertY, tab } = lastChartMeta;
+        if (mx < pad.l || mx > pad.l + plotW || my < pad.t || my > pad.t + plotH) {
+          tooltipEl.classList.add('hidden'); return;
+        }
+        const xv = xMin + ((mx - pad.l) / plotW) * (xMax - xMin);
+        const yv = invertY ? yMin + ((my - pad.t) / plotH) * (yMax - yMin) : yMax - ((my - pad.t) / plotH) * (yMax - yMin);
+        tooltipEl.classList.remove('hidden');
+        tooltipEl.style.left = `${Math.min(rect.width - 135, e.clientX - rect.left + 12)}px`;
+        tooltipEl.style.top = `${Math.max(6, e.clientY - rect.top - 28)}px`;
+        if (tab === 'cp') tooltipEl.textContent = `x/c:${xv.toFixed(2)} Cp:${yv.toFixed(2)}`;
+        else if (tab === 'cl') tooltipEl.textContent = `α:${xv.toFixed(1)}° CL:${yv.toFixed(2)}`;
+        else if (tab === 'polar') tooltipEl.textContent = `CD:${xv.toFixed(4)} CL:${yv.toFixed(2)}`;
+        else tooltipEl.textContent = `α:${xv.toFixed(1)}° L/D:${yv.toFixed(1)}`;
+      });
+      polarCanvas.addEventListener('mouseleave', () => tooltipEl.classList.add('hidden'));
+
+      // =========================================================================
+      // 7. MASTER SIMULATION UPDATE
+      // =========================================================================
+      function updateSimulation() {
+        const t0 = performance.now();
+        const geom = generateAirfoilGeometry(state);
+        const sol = solveAirfoil(geom.nodes, state.aoa, state.re);
+        const sweep = computePolarSweep(geom.nodes, state.re);
+        const solveMs = performance.now() - t0;
+
+        state.current = { nodes: geom.nodes, camberLine: geom.camberLine, solution: sol, sweep, solveMs };
+        state.velGrid = buildVelocityGrid(sol);
+
+        document.getElementById('kpi-cl').textContent = sol.cl.toFixed(3);
+        document.getElementById('kpi-cd').textContent = sol.cd.toFixed(4);
+        document.getElementById('kpi-ld').textContent = sol.ld.toFixed(1);
+        document.getElementById('kpi-cm').textContent = sol.cm.toFixed(3);
+        document.getElementById('kpi-tr').textContent = `${sol.xTrUpper.toFixed(2)} / ${sol.xTrLower.toFixed(2)}`;
+        document.getElementById('solver-time-badge').textContent = `${solveMs.toFixed(1)} ms`;
+
+        const regEl = document.getElementById('kpi-regime');
+        document.getElementById('stall-stamp').classList.toggle('hidden', !sol.stalled);
+        if (sol.stalled) {
+          regEl.textContent = 'Stalled / Separated';
+          regEl.style.color = 'var(--terracotta)';
+        } else if (Math.abs(state.aoa) >= 11.5) {
+          regEl.textContent = 'High-Lift / Near Stall';
+          regEl.style.color = 'var(--ochre)';
+        } else {
+          regEl.textContent = 'Attached Subsonic';
+          regEl.style.color = 'var(--olive)';
+        }
+
+        // Ghost deltas
+        const dClEl = document.getElementById('delta-cl'), dCdEl = document.getElementById('delta-cd'), dLdEl = document.getElementById('delta-ld');
+        if (state.ghost) {
+          const dCl = sol.cl - state.ghost.solution.cl, dCd = sol.cd - state.ghost.solution.cd, dLd = sol.ld - state.ghost.solution.ld;
+          dClEl.textContent = `${dCl >= 0 ? '+' : ''}${dCl.toFixed(3)} vs ghost`;
+          dCdEl.textContent = `${dCd >= 0 ? '+' : ''}${dCd.toFixed(4)} vs ghost`;
+          dLdEl.textContent = `${dLd >= 0 ? '+' : ''}${dLd.toFixed(1)} vs ghost`;
+        } else {
+          dClEl.textContent = ''; dCdEl.textContent = ''; dLdEl.textContent = '';
+        }
+
+        const preset = AIRCRAFT_PRESETS.find(p => p.id === state.presetId);
+        const label = state.sourceType === 'dat' ? preset.label : `NACA ${getNacaCode()}${state.flapDeg !== 0 ? ` (${state.flapDeg}° Flap)` : ''}`;
+        document.getElementById('header-airfoil-badge').textContent = label;
+        document.getElementById('tunnel-airfoil-name').textContent = label;
+
+        // Benchmark MAE
+        const maeBadge = document.getElementById('mae-badge');
+        const code = state.sourceType === 'naca4' ? getNacaCode() : null;
+        if (state.showBenchmark && code && BENCHMARKS[code]) {
+          let errSum = 0, cnt = 0;
+          BENCHMARKS[code].forEach(b => {
+            if (b.aoa >= -2 && b.aoa <= 10) {
+              const m = sweep.find(s => s.aoa === b.aoa);
+              if (m) { errSum += Math.abs(m.cl - b.cl); cnt++; }
+            }
+          });
+          const mae = cnt > 0 ? errSum / cnt : 0;
+          maeBadge.textContent = `CL MAE: ${(mae * 100).toFixed(1)}%`;
+          maeBadge.classList.remove('hidden');
+        } else {
+          maeBadge.classList.add('hidden');
+        }
+
+        renderPolarChart();
+        updateChallengesUI();
+      }
+
+      // =========================================================================
+      // 8. CHALLENGES & MESH CONVERGENCE MODALS
+      // =========================================================================
+      function updateChallengesUI() {
+        const el = document.getElementById('challenges-list');
+        if (!state.current) return;
+        const sol = state.current.solution;
+        const items = [
+          {
+            title: '1. Beat the Cessna 172 Cruise Efficiency',
+            desc: 'Design a NACA 4-digit airfoil with Thickness ≥ 12% (for spar depth) achieving L/D > 105 at α = 4° and Re ≥ 1×10⁶.',
+            pass: state.sourceType === 'naca4' && state.t >= 12 && Math.abs(state.aoa - 4) < 0.1 && state.re >= 9.9e5 && sol.ld > 105,
+            stat: `t=${state.t}% | α=${state.aoa}° | L/D=${sol.ld.toFixed(1)}`
+          },
+          {
+            title: '2. Symmetric Aerobatic Wing',
+            desc: 'Achieve |CL| < 0.02 at α = 0° with Thickness ≥ 12% and low profile drag CD < 0.0085.',
+            pass: Math.abs(state.aoa) < 0.1 && Math.abs(sol.cl) < 0.02 && state.t >= 12 && sol.cd < 0.0085,
+            stat: `α=${state.aoa}° | CL=${sol.cl.toFixed(3)} | CD=${sol.cd.toFixed(4)}`
+          },
+          {
+            title: '3. High-Lift STOL Approach (With Flap)',
+            desc: 'Use camber and/or TE flap deflection to reach CL ≥ 1.40 at α = 8° while keeping L/D ≥ 55.',
+            pass: Math.abs(state.aoa - 8) < 0.1 && sol.cl >= 1.40 && sol.ld >= 55,
+            stat: `α=${state.aoa}° | Flap=${state.flapDeg}° | CL=${sol.cl.toFixed(3)} | L/D=${sol.ld.toFixed(1)}`
+          }
+        ];
+
+        el.innerHTML = items.map(c => `
+          <div class="p-3 rounded border-2 border-[var(--ink)] bg-[var(--bg-sand)]">
+            <div class="flex items-center justify-between gap-2">
+              <h4 class="font-heading text-base font-bold">${c.title}</h4>
+              <span class="font-heading text-xs font-bold px-2 py-0.5 border-2 rounded ${c.pass ? 'border-[var(--olive)] text-[var(--olive)] bg-[var(--bg-card)]' : 'border-[var(--ink-muted)] text-[var(--ink-muted)]'}">
+                ${c.pass ? 'PASS STAMP' : 'OPEN'}
+              </span>
+            </div>
+            <p class="text-xs mt-1">${c.desc}</p>
+            <div class="font-typewriter text-[11px] font-bold text-[var(--navy)] mt-1.5">${c.stat}</div>
+          </div>
+        `).join('');
+      }
+
+      function runMeshConvergence() {
+        const counts = [20, 40, 60, 80, 100, 120];
+        const results = counts.map(n => {
+          const t0 = performance.now();
+          const geom = generateAirfoilGeometry({ ...state, panels: n });
+          const sol = solveAirfoil(geom.nodes, state.aoa, state.re);
+          return { n, cl: sol.cl, cd: sol.cd, ms: performance.now() - t0 };
+        });
+        const refCL = results[results.length - 1].cl;
+        document.getElementById('conv-target-label').textContent =
+          `Target: ${state.sourceType === 'dat' ? state.presetId.toUpperCase() : 'NACA ' + getNacaCode()} @ α=${state.aoa}°`;
+
+        document.getElementById('conv-table-body').innerHTML = results.map(r => `
+          <tr>
+            <td class="py-1 font-bold">${r.n}</td>
+            <td class="py-1">${r.cl.toFixed(4)}</td>
+            <td class="py-1">${r.cd.toFixed(5)}</td>
+            <td class="py-1 font-bold text-[var(--olive)]">${Math.abs(r.cl - refCL).toFixed(4)}</td>
+            <td class="py-1">${r.ms.toFixed(1)} ms</td>
+          </tr>
+        `).join('');
+
+        const canvas = document.getElementById('convergence-canvas');
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.floor((rect.width - 16) * dpr);
+        canvas.height = Math.floor((rect.height - 16) * dpr);
+        const ctx = canvas.getContext('2d');
+        const W = canvas.width, H = canvas.height;
+        const pad = { l: 48 * dpr, r: 16 * dpr, t: 14 * dpr, b: 24 * dpr };
+        const pW = W - pad.l - pad.r, pH = H - pad.t - pad.b;
+        const cls = results.map(r => r.cl);
+        const yMin = Math.min(...cls) - 0.02, yMax = Math.max(...cls) + 0.02;
+
+        ctx.clearRect(0, 0, W, H);
+        ctx.strokeStyle = '#C84B31'; ctx.lineWidth = 2.4 * dpr;
+        ctx.beginPath();
+        results.forEach((r, idx) => {
+          const sx = pad.l + ((r.n - 20) / 100) * pW;
+          const sy = pad.t + pH - ((r.cl - yMin) / Math.max(1e-5, yMax - yMin)) * pH;
+          if (idx === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+        });
+        ctx.stroke();
+
+        const ink = document.documentElement.classList.contains('night-ink') ? '#F2E8D5' : '#1F1B16';
+        ctx.fillStyle = '#234E70';
+        results.forEach(r => {
+          const sx = pad.l + ((r.n - 20) / 100) * pW;
+          const sy = pad.t + pH - ((r.cl - yMin) / Math.max(1e-5, yMax - yMin)) * pH;
+          ctx.beginPath(); ctx.arc(sx, sy, 4 * dpr, 0, Math.PI * 2); ctx.fill();
+        });
+        ctx.fillStyle = ink; ctx.font = `700 ${10 * dpr}px "Courier Prime", monospace`;
+        ctx.fillText('N=20', pad.l, H - 5 * dpr);
+        ctx.fillText('N=120', W - 42 * dpr, H - 5 * dpr);
+        ctx.fillText(yMax.toFixed(3), 4 * dpr, pad.t + 8 * dpr);
+        ctx.fillText(yMin.toFixed(3), 4 * dpr, pad.t + pH);
+      }
+
+      // =========================================================================
+      // 9. EXPORTS, SHARE URL & UI BINDINGS
+      // =========================================================================
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg; el.style.opacity = '1';
+        clearTimeout(el._t); el._t = setTimeout(() => { el.style.opacity = '0'; }, 2400);
+      }
+
+      function downloadFile(name, text, mime) {
+        const blob = new Blob([text], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = name;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      function syncControlsFromState() {
+        const isDat = state.sourceType === 'dat';
+        ['slider-m', 'slider-p', 'slider-t', 'input-naca'].forEach(id => { document.getElementById(id).disabled = isDat; });
+        document.getElementById('btn-unlock-custom').classList.toggle('hidden', !isDat);
+        document.getElementById('preset-source-badge').textContent = isDat ? 'Static .dat' : 'NACA 4-Digit';
+
+        document.getElementById('slider-m').value = state.m;
+        document.getElementById('slider-p').value = state.p;
+        document.getElementById('slider-t').value = state.t;
+        document.getElementById('input-naca').value = isDat ? 'DAT' : getNacaCode();
+        document.getElementById('val-m').textContent = `${state.m}%`;
+        document.getElementById('val-p').textContent = `${state.p * 10}%`;
+        document.getElementById('val-t').textContent = `${state.t}%`;
+
+        document.getElementById('slider-flap').value = state.flapDeg;
+        document.getElementById('val-flap').textContent = `${state.flapDeg.toFixed(1)}°`;
+        document.getElementById('slider-aoa').value = state.aoa;
+        document.getElementById('val-aoa').textContent = `${state.aoa.toFixed(1)}°`;
+        document.getElementById('slider-re').value = Math.log10(state.re).toFixed(3);
+        const exp = Math.floor(Math.log10(state.re));
+        document.getElementById('val-re').textContent = `${(state.re / Math.pow(10, exp)).toFixed(2)}e${exp}`;
+        document.getElementById('slider-panels').value = state.panels;
+        document.getElementById('val-panels').textContent = `${state.panels} panels`;
+      }
+
+      function applyPreset(id, trigger = true) {
+        const p = AIRCRAFT_PRESETS.find(x => x.id === id);
+        if (!p) return;
+        state.presetId = p.id; state.sourceType = p.sourceType;
+        if (p.sourceType === 'naca4' && p.naca) {
+          state.m = parseInt(p.naca[0], 10); state.p = parseInt(p.naca[1], 10); state.t = parseInt(p.naca.slice(2), 10);
+        }
+        state.re = p.re; state.aoa = p.aoa; state.flapDeg = 0;
+        document.getElementById('select-preset').value = p.id;
+        document.getElementById('preset-notes').textContent = p.notes;
+        syncControlsFromState();
+        if (trigger) updateSimulation();
+      }
+
+      function loadStateFromHash() {
+        if (!window.location.hash) return;
+        const q = new URLSearchParams(window.location.hash.slice(1));
+        if (q.has('preset')) applyPreset(q.get('preset'), false);
+        if (q.has('naca') && /^\d{4}$/.test(q.get('naca'))) {
+          const c = q.get('naca');
+          state.sourceType = 'naca4';
+          state.m = parseInt(c[0], 10); state.p = parseInt(c[1], 10); state.t = Math.max(6, Math.min(30, parseInt(c.slice(2), 10)));
+        }
+        if (q.has('aoa')) state.aoa = parseFloat(q.get('aoa'));
+        if (q.has('re')) state.re = parseFloat(q.get('re'));
+        if (q.has('flap')) state.flapDeg = parseFloat(q.get('flap'));
+        if (q.has('n')) state.panels = parseInt(q.get('n'), 10);
+      }
+
+      function initUI() {
+        const sel = document.getElementById('select-preset');
+        AIRCRAFT_PRESETS.forEach(p => {
+          const o = document.createElement('option');
+          o.value = p.id; o.textContent = `${p.name} — ${p.label}`;
+          sel.appendChild(o);
+        });
+        sel.addEventListener('change', e => applyPreset(e.target.value));
+
+        document.getElementById('btn-unlock-custom').addEventListener('click', () => {
+          state.sourceType = 'naca4'; syncControlsFromState(); updateSimulation();
+          showToast('Custom NACA 4-digit sliders unlocked');
+        });
+
+        document.getElementById('slider-m').addEventListener('input', e => {
+          state.m = parseInt(e.target.value, 10);
+          if (state.m > 0 && state.p === 0) state.p = 4;
+          syncControlsFromState(); updateSimulation();
+        });
+        document.getElementById('slider-p').addEventListener('input', e => { state.p = parseInt(e.target.value, 10); syncControlsFromState(); updateSimulation(); });
+        document.getElementById('slider-t').addEventListener('input', e => { state.t = parseInt(e.target.value, 10); syncControlsFromState(); updateSimulation(); });
+        document.getElementById('input-naca').addEventListener('change', e => {
+          const v = e.target.value.trim();
+          if (/^\d{4}$/.test(v)) {
+            state.m = parseInt(v[0], 10); state.p = parseInt(v[1], 10); state.t = Math.max(6, Math.min(30, parseInt(v.slice(2), 10)));
+            syncControlsFromState(); updateSimulation();
+          } else { e.target.value = getNacaCode(); showToast('Enter 4 digits (e.g. 2412)'); }
+        });
+
+        document.getElementById('slider-flap').addEventListener('input', e => { state.flapDeg = parseFloat(e.target.value); syncControlsFromState(); updateSimulation(); });
+        document.getElementById('slider-aoa').addEventListener('input', e => { state.aoa = parseFloat(e.target.value); syncControlsFromState(); updateSimulation(); });
+        document.getElementById('slider-re').addEventListener('input', e => { state.re = Math.pow(10, parseFloat(e.target.value)); syncControlsFromState(); updateSimulation(); });
+        document.querySelectorAll('.re-preset-btn').forEach(b => b.addEventListener('click', () => { state.re = parseFloat(b.dataset.re); syncControlsFromState(); updateSimulation(); }));
+        document.getElementById('slider-panels').addEventListener('input', e => { state.panels = parseInt(e.target.value, 10); syncControlsFromState(); updateSimulation(); });
+
+        // Top Ghost Pin Toggle
+        document.getElementById('btn-pin-ghost-top').addEventListener('click', () => {
+          if (state.ghost) {
+            state.ghost = null;
+            document.getElementById('ghost-top-label').textContent = 'Pin Ghost';
+            showToast('Ghost reference cleared');
+          } else if (state.current) {
+            const lbl = state.sourceType === 'dat' ? state.presetId : `NACA ${getNacaCode()}`;
+            state.ghost = { label: lbl, nodes: state.current.nodes.map(p => ({ ...p })), solution: { ...state.current.solution }, sweep: state.current.sweep.map(s => ({ ...s })) };
+            document.getElementById('ghost-top-label').textContent = `Clear Ghost (${lbl})`;
+            showToast(`Pinned ${lbl} as Ghost Reference`);
+          }
+          updateSimulation();
+        });
+
+        // Playback & Layer Toggles
+        document.getElementById('btn-play-pause').addEventListener('click', e => { state.playing = !state.playing; e.target.textContent = state.playing ? 'Pause' : 'Play'; });
+        document.getElementById('btn-speed-mult').addEventListener('click', e => {
+          const sp = [0.5, 1.0, 1.8];
+          state.speedMult = sp[(sp.indexOf(state.speedMult) + 1) % sp.length];
+          e.target.textContent = `${state.speedMult.toFixed(1)}x`;
+        });
+        document.getElementById('btn-reset-particles').addEventListener('click', initParticles);
+
+        document.getElementById('chk-streamlines').addEventListener('change', e => { state.layers.streamlines = e.target.checked; });
+        document.getElementById('chk-smoke').addEventListener('change', e => { state.layers.smoke = e.target.checked; });
+        document.getElementById('chk-cp').addEventListener('change', e => { state.layers.cp = e.target.checked; });
+        document.getElementById('chk-guides').addEventListener('change', e => { state.layers.guides = e.target.checked; });
+        document.getElementById('chk-markers').addEventListener('change', e => { state.layers.markers = e.target.checked; });
+        document.getElementById('chk-ghost-vis').addEventListener('change', e => { state.layers.ghost = e.target.checked; renderPolarChart(); });
+
+        document.getElementById('chk-benchmark').addEventListener('change', e => { state.showBenchmark = e.target.checked; updateSimulation(); });
+
+        // Index-Card Chart Tabs
+        document.querySelectorAll('.index-tab').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.activeChart = btn.dataset.chart;
+            document.querySelectorAll('.index-tab').forEach(b => b.classList.remove('active-tab'));
+            btn.classList.add('active-tab');
+            renderPolarChart();
+          });
+        });
+
+        // Night Ink Toggle
+        document.getElementById('btn-theme').addEventListener('click', () => {
+          const isNight = document.documentElement.classList.toggle('night-ink');
+          document.getElementById('theme-label').textContent = isNight ? 'Beige Paper' : 'Night Ink';
+          renderPolarChart();
+        });
+
+        // Export Menu
+        const drop = document.getElementById('export-dropdown');
+        document.getElementById('btn-export-toggle').addEventListener('click', e => { e.stopPropagation(); drop.classList.toggle('hidden'); });
+        document.addEventListener('click', () => drop.classList.add('hidden'));
+        document.getElementById('btn-export-dat').addEventListener('click', () => {
+          const title = state.sourceType === 'dat' ? state.presetId.toUpperCase() : `NACA ${getNacaCode()}`;
+          const ccw = [...state.current.nodes].reverse();
+          downloadFile(`${title.replace(/\s+/g, '_').toLowerCase()}.dat`, [title, ...ccw.map(p => `  ${p.x.toFixed(6)}   ${p.y.toFixed(6)}`)].join('\n'), 'text/plain');
+          showToast(`Downloaded ${title} (.dat)`);
+        });
+        document.getElementById('btn-export-csv').addEventListener('click', () => {
+          const rows = state.current.sweep.map(s => `${s.aoa.toFixed(1)},${s.cl.toFixed(5)},${s.cd.toFixed(6)},${s.cm.toFixed(5)},${s.ld.toFixed(2)},${s.stalled}`);
+          downloadFile(`airfoil_polar_${getNacaCode()}.csv`, ['aoa_deg,cl,cd,cm_c4,ld_ratio,stalled', ...rows].join('\n'), 'text/csv');
+          showToast('Downloaded Polar CSV');
+        });
+        document.getElementById('btn-share-url').addEventListener('click', () => {
+          const hash = `#preset=${state.presetId}&naca=${getNacaCode()}&aoa=${state.aoa}&re=${Math.round(state.re)}&flap=${state.flapDeg}&n=${state.panels}`;
+          window.history.replaceState(null, '', hash);
+          const ta = document.createElement('textarea'); ta.value = window.location.href;
+          document.body.appendChild(ta); ta.select();
+          try { document.execCommand('copy'); showToast('Shareable URL copied!'); } catch { showToast('URL updated in address bar'); }
+          document.body.removeChild(ta);
+        });
+
+        // Modals
+        const openM = (id) => document.getElementById(id).classList.remove('hidden');
+        document.getElementById('btn-challenges').addEventListener('click', () => { updateChallengesUI(); openM('modal-challenges'); });
+        document.getElementById('btn-check-challenges').addEventListener('click', () => { updateChallengesUI(); showToast('Evaluated current airfoil!'); });
+        document.getElementById('btn-convergence').addEventListener('click', () => { openM('modal-convergence'); runMeshConvergence(); });
+        document.getElementById('btn-run-convergence').addEventListener('click', runMeshConvergence);
+        document.getElementById('btn-methodology').addEventListener('click', () => openM('modal-methodology'));
+        document.querySelectorAll('.modal-close').forEach(b => b.addEventListener('click', () => b.closest('.fixed').classList.add('hidden')));
+
+        window.addEventListener('resize', renderPolarChart);
+      }
+
+      // Boot
+      initUI();
+      applyPreset('cessna-172', false);
+      loadStateFromHash();
+      syncControlsFromState();
+      initParticles();
+      updateSimulation();
+      requestAnimationFrame(animateLoop);
+    })();
+  </script>
+</body>
+</html>
